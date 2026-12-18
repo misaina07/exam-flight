@@ -6,6 +6,7 @@ require __DIR__ . '/../vendor/autoload.php';
 
 use Bungalows\Base;
 use Bungalows\Devis;
+use Bungalows\GestionAnnulation;
 
 Flight::set('flight.views.path', __DIR__ . '/../app/views');
 
@@ -87,8 +88,30 @@ Flight::route('POST /devis', function (): void {
     ], $db);
 });
 
-// À AJOUTER AUX NIVEAUX SUIVANTS :
-//   POST /reserver       enregistre la réservation
-//   POST /annuler/@id    annule une réservation
+Flight::route('POST /annuler/@id', function ($id): void {
+    $db = Base::ouvrir();
+    $jour = jourDuFormulaire();
+    try {
+        $calcul = GestionAnnulation::annuler($db, champTexte($id), $jour);
+        page([
+            'jour' => $jour,
+            'message' => ['type' => 'ok', 'texte' => 'Réservation annulée.'],
+            'resultat' => [
+                'erreurs' => [],
+                'lignes' => [
+                    ['Pénalité (' . $calcul['taux'] . ' %)', $calcul['penalite']],
+                    ['Remboursement', $calcul['remboursement']],
+                    ['Reste dû', $calcul['reste_du']],
+                ],
+                'detail' => [],
+                'reservable' => false,
+            ],
+        ], $db);
+    } catch (DomainException $e) {
+        page(['jour' => $jour, 'message' => ['type' => 'erreur', 'texte' => $e->getMessage()]], $db);
+    }
+});
+
+// À AJOUTER : POST /reserver — enregistrement sécurisé.
 
 Flight::start();
