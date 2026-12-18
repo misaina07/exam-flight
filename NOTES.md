@@ -42,7 +42,7 @@ La route `POST /devis` est implémentée dans `public/index.php` : conserver les
 
 Le schéma fourni contient déjà les bungalows, fermetures et réservations ainsi que les colonnes nécessaires au calcul des devis et aux futures annulations. Les niveaux 1 et 2 ne nécessitent donc pas de modification de `schema.sql` ni de `seed.sql`. La disponibilité et la fidélité utilisent les requêtes SQL paramétrées de leurs classes respectives. Les tests de devis en mémoire et par HTTP confirment l’absence de modification des réservations.
 
-Au niveau 3, le contrôle transactionnel devra être vérifié avant tout ajout de protection supplémentaire. Le déclencheur SQL du bonus B est séparé du schéma initial. Il est installé sur la base applicative ; la preuve de concurrence utilise une base temporaire sans ce déclencheur pour ne pas masquer le défaut sans verrou. Un ajout d’index ne sera envisagé que si un besoin de performance est constaté.
+Le contrôle transactionnel du niveau 3 a été vérifié indépendamment du déclencheur bonus : 3/3 contrôles dans concurrence.php (eec881d). Le déclencheur SQL du bonus B est séparé du schéma initial. Il est installé sur la base applicative ; la preuve de concurrence utilise une base temporaire sans ce déclencheur pour ne pas masquer le défaut sans verrou. Un ajout d’index ne sera envisagé que si un besoin de performance est constaté.
 
 ## Cas limites repérés (au moins 5)
 
@@ -157,45 +157,45 @@ La table de décision a été commitée avant le code (`5ce29b7`). Les 24/24 tes
 4. Dans F, la taxe est limitée aux sept premières nuits et concerne deux adultes : 2 000 × 2 × 7 = 28 000 Ar. Les sept autres nuits ne sont pas taxées. Les enfants ne sont pas imposés et la remise ne diminue pas la taxe.
 5. Le 14 juillet est en moyenne saison et 13 jours correspondent au palier de 30 %. Le 15 juillet est en haute saison : les seuils doublent, donc 13 jours correspondent au palier de 70 %. Seule la nuit d'arrivée compte. Les deux cas ont réussi dans les tests R13/R14.
 6. Supprimer physiquement la ligne ferait perdre l'historique de la réservation (dates, identité du client) et les informations financières (net, somme versée, pénalité et remboursement). L'annulation logique préserve ces informations tout en libérant le bungalow puisque seules les réservations CONFIRMEE bloquent la disponibilité.
-7. Sans verrou, A vérifie : libre ; B vérifie : libre ; A insère ; B insère sur la base de sa vérification périmée. Avec BEGIN IMMEDIATE, A prend le verrou d'écriture avant de vérifier, B ne peut pas commencer une transaction d'écriture pendant celle de A. Après COMMIT de A, B doit recommencer et recontrôler la disponibilité : le séjour est désormais occupé. La vérification expérimentale est préparée dans concurrence.php ; résultat réel à reporter après exécution.
+7. Sans verrou, A vérifie : libre ; B vérifie : libre ; A insère ; B insère sur la base de sa vérification périmée. Avec BEGIN IMMEDIATE, A prend le verrou d'écriture avant de vérifier, B ne peut pas commencer une transaction d'écriture pendant celle de A. Après COMMIT de A, B doit recommencer et recontrôler la disponibilité : le séjour est désormais occupé. La vérification expérimentale a réussi : 2 réservations confirmées sans verrou, seconde demande refusée pendant la transaction, puis 1 seule réservation confirmée après COMMIT (3/3, eec881d).
 
-## Réservation sûre (R15) — implémentation préparée
+## Réservation sûre (R15) — tests validés
 
 `Reservation::enregistrer()` exécute BEGIN IMMEDIATE avant toute lecture métier. Sur cette même connexion, Devis recalcule R1–R12, puis le service insère le net, la taxe et l'acompte recalculés (jamais les montants du formulaire). Une erreur métier, une exception SQL ou un conflit entraîne un rollback si la transaction a été ouverte. Un verrou détenu par une autre connexion entraîne un refus explicite. Le nom et le courriel valide sont exigés à l'enregistrement ; le calcul du devis reste possible indépendamment. La route POST /reserver reste courte et la page propose le bouton uniquement après un devis accepté.
 
-`concurrence.php` prépare deux connexions SQLite au même fichier temporaire sans déclencheur de protection. Il reproduit le défaut sans verrou, puis appelle la méthode concurrente exactement durant l'insertion de la première (déclencheur TEMP de synchronisation, sans protection). Enfin, il vérifie que la deuxième demande recalculée après COMMIT est refusée car le bungalow est occupé. Résultats PHP à consigner après exécution.
+`concurrence.php` prépare deux connexions SQLite au même fichier temporaire sans déclencheur de protection. Il reproduit le défaut sans verrou, puis appelle la méthode concurrente exactement durant l'insertion de la première (déclencheur TEMP de synchronisation, sans protection). Enfin, il vérifie que la deuxième demande recalculée après COMMIT est refusée car le bungalow est occupé. Résultat PHP confirmé : 3/3 (eec881d). Les 11/11 tests de réservation ont aussi réussi (cfed484), notamment les montants recalculés, le second refus, l’annulation puis nouvelle réservation et le rollback après exception.
 
 ## Bonus A — Prochaine arrivée libre
 
-`ProchaineDisponibilite::chercher()` valide les paramètres (1 à 366 nuits, bungalow connu, date réelle), puis examine les arrivées successives à partir du début demandé jusqu'à son anniversaire exclu. Une arrivée peut être proposée lorsque toutes les nuits sont disponibles ; le séjour peut se terminer après l'horizon, puisque celui-ci concerne les dates d'arrivée. Réutilisation de R2 : fermetures et réservations confirmées bloquent, les annulées ne bloquent pas. Les autres règles, notamment la limite de 30 nuits et le séjour minimal, sont vérifiées séparément lors du devis/réservation. Une section de la page présente le résultat ou « aucune dans un an ». Aucun changement des réservations.
+`ProchaineDisponibilite::chercher()` valide les paramètres (1 à 366 nuits, bungalow connu, date réelle), puis examine les arrivées successives à partir du début demandé jusqu'à son anniversaire exclu. Une arrivée peut être proposée lorsque toutes les nuits sont disponibles ; le séjour peut se terminer après l'horizon, puisque celui-ci concerne les dates d'arrivée. Réutilisation de R2 : fermetures et réservations confirmées bloquent, les annulées ne bloquent pas. Les autres règles, notamment la limite de 30 nuits et le séjour minimal, sont vérifiées séparément lors du devis/réservation. Une section de la page présente le résultat ou « aucune dans un an ». Aucun changement des réservations. Les cas de recherche du bonus A ont réussi (16/16 contrôles communs avec B, commit 3ce2bf1 pour la classe et fc6a30a pour les tests). Les deux contrôles HTTP du bonus A (affichage et entrée invalide) ont également réussi avant la correction des copies.
 
 ## Bonus B — déclencheur SQLite
 
-Le fichier `bonus-declencheur.sql` contient un BEFORE INSERT conditionné à NEW.statut = CONFIRMEE et à l'existence d'une réservation confirmée du même bungalow avec chevauchement strict des deux bornes. RAISE(ABORT, 'CHEVAUCHEMENT') rejette l'insertion. Les périodes adjacentes sont acceptées. Base::ouvrir installe ce déclencheur dans la base applicative ; Base::enMemoire n'en charge aucun par défaut. Le script de concurrence ne charge pas le déclencheur bonus. Le test bonus vérifie deux INSERT directs puis les exceptions de la règle.
+Le fichier `bonus-declencheur.sql` contient un BEFORE INSERT conditionné à NEW.statut = CONFIRMEE et à l'existence d'une réservation confirmée du même bungalow avec chevauchement strict des deux bornes. RAISE(ABORT, 'CHEVAUCHEMENT') rejette l'insertion. Les périodes adjacentes sont acceptées. Base::ouvrir installe ce déclencheur dans la base applicative ; Base::enMemoire n'en charge aucun par défaut. Le script de concurrence ne charge pas le déclencheur bonus. Le test bonus a confirmé les deux INSERT directs, le message CHEVAUCHEMENT, les périodes adjacentes, les autres bungalows et les annulations (16/16 communs aux deux bonus, fc6a30a). L’activation applicative a échoué lors du premier essai HTTP car Base.php n’avait pas été remplacé ; fichier maintenant conforme à l’archive, dernier test HTTP à relancer.
 
 ## Question bonus
 
 Non. Le déclencheur protège l'insertion de réservations confirmées chevauchantes, même en dehors de PHP, mais ne recalcule ni les prix, ni la fidélité, ni la capacité, ni le séjour minimal, ni les fermetures. BEGIN IMMEDIATE rend atomiques les vérifications et l'insertion de la réservation. Le déclencheur constitue une seconde protection, non un remplacement de la transaction. Il est limité aux INSERT conformément au sujet ; une future fonctionnalité modifiant les dates d'une réservation confirmée nécessiterait une protection UPDATE adaptée.
 
-## Plan de vérification final (résultats à renseigner)
+## Bilan de vérification
 
 | Contrôle | Attendu | Observé |
 |---|---:|---|
 | Calcul R13/R14 | 24/24 | 24/24 (`a311e46`) |
 | Annulation BDD | 17/17 | 17/17 (`6d03b75`) |
-| Réservation | 11/11 | À vérifier |
-| Concurrence | 3/3 | À vérifier |
-| Bonus A et B | 16/16 | À vérifier |
-| HTTP niveau 3 | 12/12 | À vérifier |
-| Devis niveau 2, mémoire et HTTP | 16/16 chacun | Non-régression niveau 3 à exécuter |
-| HTTP niveau 1 | 22/22 | Non-régression niveau 3 à exécuter |
+| Réservation | 11/11 | 11/11 (cfed484), réexécutés avec succès après correction des copies |
+| Concurrence | 3/3 | 3/3 (eec881d), réexécutés avec succès |
+| Bonus A et B | 16/16 | 16/16 (3ce2bf1, fc6a30a), réexécutés avec succès |
+| HTTP niveau 3 | 12/12 | 10/12 lors du premier essai (e64c769) ; réexécution après correction à confirmer |
+| Devis niveau 2, mémoire et HTTP | 16/16 chacun | Mémoire 16/16 après correction ; HTTP 16/16 confirmé au niveau 2, non-régression HTTP finale à exécuter |
+| HTTP niveau 1 | 22/22 | 22/22 confirmé aux niveaux 1 et 2 ; non-régression HTTP finale à exécuter |
 
-## Bogue le plus instructif
+## Bogue le plus instructif — versions obsolètes après intégration
 
-Aucun bogue applicatif confirmé n’est déclaré à ce stade. Un premier essai de commit de R3/R4 a échoué parce que les fichiers n’étaient pas indexés ; la correction a été de les ajouter avec git add. Ce problème Git ne remplace pas le bogue applicatif demandé.
+- **Symptômes observés :** premier test HTTP du niveau 3 : 10/12. Le bouton de réservation manque et le déclencheur bonus B n'est pas activé sur la base applicative. Les tests métier indépendants passent.
+- **Cause :** la copie de l'archive a généré des fichiers nommés Base copy.php, Devis copy.php et des copies des deux scripts de test, au lieu de remplacer les originaux. PHP utilisait encore les anciennes versions de Base.php et Devis.php.
+- **Correction réalisée :** remplacement des quatre fichiers d'origine par les versions préparées, restauration de README.md, contrôle des quatre empreintes SHA-256 (toutes identiques à l'archive), déplacement des doublons et du dossier de l'archive hors du dépôt. Aucun fichier de données n'a été supprimé.
+- **Vérification après correction :** devis niveau 2 (16/16 en mémoire), réservation (11/11), concurrence (3/3) et bonus (16/16) réussis. Git ne signale plus de fichier non suivi ou supprimé. La réexécution HTTP niveau 3 (12/12 attendu) reste à confirmer.
+- **Hash de correction :** à renseigner après commit réel.
 
-- Symptômes : à compléter seulement après un bogue réellement rencontré.
-- Cause : à compléter seulement après un bogue réellement rencontré.
-- Correction : à compléter seulement après un bogue réellement rencontré.
-- Test de vérification : à compléter seulement après un bogue réellement rencontré.
-- Hash du commit : à compléter seulement après un bogue réellement rencontré.
+**Bilan :** 325 contrôles confirmés sur les séries déjà entièrement réussies (62 au niveau 1, 192 au niveau 2, 71 au niveau 3 hors série HTTP finale). La série HTTP du niveau 3 a obtenu 10/12 avant correction : ne pas déclarer 337/337 avant sa réexécution réussie.

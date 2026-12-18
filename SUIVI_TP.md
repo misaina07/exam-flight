@@ -182,10 +182,10 @@ Autres vérifications :
 - [x] N3.02 — R13 : calculer la pénalité sur le net, le remboursement et le reste dû (24/24 tests communs R13/R14 ; `a311e46`).
 - [x] N3.03 — R14 : doubler les seuils si la nuit d'arrivée est en haute saison (24/24 tests communs R13/R14 ; `a311e46`).
 - [x] N3.04 — Annulation logique implémentée et testée en base (17/17, `6d03b75`). Route POST /annuler/@id ajoutée ; vérification HTTP finale à effectuer (N3.09).
-- [ ] N3.05 — R15 : implémenter BEGIN IMMEDIATE ; revalider les données, la disponibilité et le devis dans la même transaction que l'insertion ; enregistrer net, taxe, acompte versé.
-- [ ] N3.06 — Garantir COMMIT ou ROLLBACK dans tous les chemins après ouverture de transaction, même en cas d'exception. Passer la même connexion PDO aux fonctions concernées.
-- [ ] N3.07 — Ajouter POST /reserver ; ne jamais accepter un prix ni un acompte transmis par le client sans recalcul.
-- [ ] N3.08 — Écrire concurrence.php : deux connexions SQLite sur un même fichier de test isolé, montrer le défaut sans verrou puis la protection et le refus de la deuxième demande. Ne pas modifier les données utiles du projet.
+- [x] N3.05 — R15 : implémenter BEGIN IMMEDIATE ; revalider les données, la disponibilité et le devis dans la même transaction que l'insertion ; enregistrer net, taxe, acompte versé.
+- [x] N3.06 — Garantir COMMIT ou ROLLBACK dans tous les chemins après ouverture de transaction, même en cas d'exception. Passer la même connexion PDO aux fonctions concernées.
+- [x] N3.07 — Ajouter POST /reserver ; ne jamais accepter un prix ni un acompte transmis par le client sans recalcul.
+- [x] N3.08 — Écrire concurrence.php : deux connexions SQLite sur un même fichier de test isolé, montrer le défaut sans verrou puis la protection et le refus de la deuxième demande. Ne pas modifier les données utiles du projet.
 - [ ] N3.09 — Tester les scénarios ci-dessous et la concurrence réelle du script.
 - [ ] N3.10 — Répondre aux questions 5–7 ; documenter la séquence de double réservation, le bogue instructif réellement rencontré et l'autorelecture.
 - [ ] N3.11 — Compléter les journaux, pousser les commits, poser et pousser `niveau-3`.
@@ -207,46 +207,46 @@ Les sept cas financiers ci-dessous sont confirmés par les 24/24 tests de calcul
 - [x] Annuler deux fois : deuxième refus (test BDD confirmé).
 - [x] Annuler un ID inexistant : refus (test BDD confirmé).
 - [x] Annuler le jour du départ ou après : refus (test BDD confirmé).
-- [ ] Annuler puis réserver le même séjour : accepté si les autres conditions restent valides.
-- [ ] Deux réservations identiques successives : deuxième refus.
-- [ ] Les réservations annulées et futures ne comptent pas pour la fidélité.
-- [ ] Deux connexions concurrentes : preuve sans verrou et preuve avec verrou ; une seule réservation confirmée après protection.
-- [ ] Vérifier la fermeture de la transaction après succès, refus et exception.
+- [x] Annuler puis réserver le même séjour : accepté si les autres conditions restent valides.
+- [x] Deux réservations identiques successives : deuxième refus.
+- [x] Les réservations annulées et futures ne comptent pas pour la fidélité.
+- [x] Deux connexions concurrentes : preuve sans verrou et preuve avec verrou ; une seule réservation confirmée après protection.
+- [x] Vérifier la fermeture de la transaction après succès, refus et exception.
 
 | Commit conseillé | Tâches | Hash réel |
 |---|---|---|
 | Table de décision des annulations | N3.01 | `5ce29b7` |
 | Calcul des pénalités d'annulation | N3.02–N3.03 | `a311e46` |
 | Gestion des annulations | N3.04 | `6d03b75` |
-| Enregistrement sécurisé des réservations | N3.05–N3.07 | |
-| Ajout des tests de concurrence | N3.08 | |
-| Intégration et validation du niveau 3 | N3.09–N3.10 | |
+| Enregistrement sécurisé des réservations | N3.05–N3.07 | `cfed484`, route `e64c769` |
+| Ajout des tests de concurrence | N3.08 | `eec881d` |
+| Intégration du niveau 3 | N3.09–N3.10 | `e64c769` ; correction et validation finale à confirmer |
 
-## 6. Bonus — Code préparé, vérification après les tests obligatoires
+## 6. Bonus — implémentés, tests indépendants réussis
 
-- [ ] B01 — Trouver la première arrivée possible pour N nuits libres, sur un horizon d'un an.
-- [ ] B02 — Afficher la prochaine date libre ou « aucune ».
-- [ ] B03 — Créer bonus-declencheur.sql, trigger bloquant les INSERT de réservations CONFIRMEE chevauchantes avec CHEVAUCHEMENT.
-- [ ] B04 — Vérifier avec deux INSERT directs (test isolé).
-- [ ] B05 — Répondre à la question bonus (rôle du trigger et de BEGIN IMMEDIATE).
+- [x] B01 — Trouver la première arrivée possible pour N nuits libres, sur un horizon d'un an.
+- [x] B02 — Afficher la prochaine date libre ou « aucune ».
+- [x] B03 — Créer bonus-declencheur.sql, trigger bloquant les INSERT de réservations CONFIRMEE chevauchantes avec CHEVAUCHEMENT.
+- [x] B04 — Vérifier avec deux INSERT directs (test isolé).
+- [x] B05 — Répondre à la question bonus (rôle du trigger et de BEGIN IMMEDIATE).
 - [ ] B06 — Mettre à jour les journaux et pousser les commits.
 
 | Commit conseillé | Tâches | Hash réel |
 |---|---|---|
-| Recherche des prochaines disponibilités | B01–B02 | |
-| Protection SQL contre les chevauchements | B03–B05 | |
+| Recherche des prochaines disponibilités | B01–B02 | `3ce2bf1` ; interface `e64c769` |
+| Protection SQL contre les chevauchements | B03–B05 | `fc6a30a` ; activation applicative à revérifier |
 
 ### État de la dernière livraison de code
 
-Les fichiers du niveau 3 et des deux bonus sont préparés. Les cases N3.05 à N3.11 et B01 à B06 restent non cochées jusqu'aux vérifications et commits effectifs.
+Les règles métier du niveau 3 et les deux bonus ont réussi leurs tests indépendants. Le premier HTTP niveau 3 a donné 10/12 ; les copies obsolètes ont été remplacées et quatre empreintes vérifiées. La réexécution HTTP après correction, son commit, les non-régressions HTTP et la livraison restent à confirmer.
 
 | Script | Résultat attendu | Résultat réel |
 |---|---:|---|
 | test-annulation-bdd.php | 17/17 | 17/17 (`6d03b75`) |
-| test-reservation.php | 11/11 | À vérifier |
-| concurrence.php | 3/3 | À vérifier |
-| test-bonus.php | 16/16 | À vérifier |
-| test-niveau3-http.php | 12/12 | À vérifier |
+| test-reservation.php | 11/11 | 11/11 (`cfed484`) |
+| concurrence.php | 3/3 | 3/3 (`eec881d`) |
+| test-bonus.php | 16/16 | 16/16 (`fc6a30a`) |
+| test-niveau3-http.php | 12/12 | 10/12 avant correction ; réexécution à confirmer |
 
 ## 7. Tableau de traçabilité R1 à R15
 
@@ -266,7 +266,7 @@ Les fichiers du niveau 3 et des deux bonus sont préparés. Les cases N3.05 à N
 | R12 | Acompte | N2.08 | `src/Acompte.php` : `calculer()` | 22/22 tests PHP réussis | Testée en CLI |
 | R13 | Pénalité | N3.02 | `src/Annulation.php` : `calculer()` | 24/24 tests communs R13/R14 | Calcul et annulation en base testés ; HTTP final à vérifier |
 | R14 | Haute saison à l'annulation | N3.03 | `src/Annulation.php` : `calculer()` et `Saison::estHaute()` | 24/24 tests communs R13/R14 | Calcul et annulation en base testés ; HTTP final à vérifier |
-| R15 | Transaction | N3.05–N3.08 | `src/Reservation.php` : enregistrer ; `concurrence.php` | test-reservation.php, concurrence.php, test-niveau3-http.php | Code préparé, tests à exécuter |
+| R15 | Transaction | N3.05–N3.08 | `src/Reservation.php` : enregistrer ; `concurrence.php` | 11/11 réservation ; 3/3 concurrence | Testée ; vérification HTTP finale à confirmer |
 
 ## 8. Suivi documentaire
 
@@ -298,7 +298,7 @@ Exemples proposés, à documenter après vérification effective (au moins cinq)
 - [ ] Toutes les règles obligatoires R1 à R15 sont testées et tracées.
 - [ ] Les quatre routes attendues fonctionnent.
 - [ ] Le code métier se trouve dans src/ ; les routes restent courtes.
-- [ ] concurrence.php est présent, reproductible et documenté.
+- [x] concurrence.php est présent, reproductible et documenté.
 - [ ] NOTES.md contient toutes les rubriques et réponses obligatoires.
 - [ ] Les deux journaux individuels sont complets, sans données inventées, avec hashes vérifiables.
 - [ ] Captures présentes : un devis, un refus, une réservation et une annulation.
@@ -311,6 +311,8 @@ Exemples proposés, à documenter après vérification effective (au moins cinq)
 - [ ] Le dépôt public s’ouvre en navigation privée.
 - [ ] Je sais expliquer les règles, les classes, les calculs et la transaction.
 
-**URL du dépôt de rendu :** à confirmer selon la branche attendue.
+**URL du dépôt de rendu :** https://github.com/misaina07/exam-flight (branche niveau3 ; visibilité finale à confirmer).
 
-**Commit final :** à compléter.
+**Commit final :** à compléter après correction HTTP et clôture des documents.
+
+**Bilan confirmé :** 325 contrôles réussis sur les séries entièrement validées ; 10/12 HTTP niveau 3 avant correction, résultat après correction à renseigner.

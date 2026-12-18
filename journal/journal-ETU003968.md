@@ -38,22 +38,25 @@ Les heures indiquées comme « commit » proviennent de l’historique Git (+03:
 | 22 | 18/12/2026 (heure du commit à compléter) | 2 | Documentation des remises, taxes et acomptes | `7ab40bf` | Commit poussé sur niveau2 | Documentation des règles R10 à R12 actualisée. |
 | 23 | 18/12/2026 (heure du commit à compléter) | 2 | Intégration et validation du niveau 2 | `e1ace44` | 16/16 mémoire, 16/16 HTTP, 22/22 non-régression HTTP | Tous les cas A à H dont D2 conformes, refus R2 et R7 cumulés, détail des nuits, réservations inchangées. |
 | 24 | 18/12/2026 (heure du commit à compléter) | 2 | Finalisation de la documentation du niveau 2 | `7ef4902` | Commit et tag niveau-2 poussés | Tag niveau-2 pointe vers ce commit ; trois documents mis à jour. |
-
 | 25 | 18/12/2026 (heure du commit à compléter) | 3 | Table de décision des annulations et clôture du niveau 2 | `5ce29b7` | Table des huit paliers saisonniers documentée | Commit préparatoire poussé sur niveau3. |
 | 26 | 18/12/2026 (heure du commit à compléter) | 3 | Calcul des pénalités d'annulation selon la saison (R13/R14) | `a311e46` | 24/24 tests CLI réussis | Sept cas officiels, seuils, arrivée passée, arrondis, entrées invalides. Branche niveau3 synchronisée avec origin/niveau3. |
+| 27 | 18/12/2026 16:12:16 (commit) | 3 | Documentation des pénalités d'annulation | `210b718` | Commit poussé sur niveau3 | Actualisation des notes, du suivi et du journal. |
+| 28 | 18/12/2026 16:12:47 (commit) | 3 | Gestion des annulations en base de données | `6d03b75` | 17/17 tests BDD réussis ; 24/24 R13/R14 réexécutés | Cas officiels conformes, refus et rollback vérifiés, disponibilité libérée, historique conservé. Commit poussé ; arbre de travail propre. |
+| 29 | 18/12/2026 16:27:41 (commit) | 3 | Sécurisation transactionnelle des réservations (R15) | `cfed484` | 11/11 tests réussis | Recalcul serveur, refus des doublons, rollback et réservation après annulation. |
+| 30 | 18/12/2026 16:27:58 (commit) | 3 | Démonstration des accès concurrents SQLite | `eec881d` | 3/3 contrôles réussis | Deux réservations sans verrou ; seconde demande refusée pendant transaction ; une seule après COMMIT. |
+| 31 | 18/12/2026 16:28:15 (commit) | Bonus A | Recherche de la prochaine disponibilité | `3ce2bf1` | Cas de recherche réussis dans la suite bonus 16/16 commune | Fermetures, réservations annulées, périodes contiguës, horizon et saisies invalides. |
+| 32 | 18/12/2026 16:28:35 (commit) | Bonus B | Protection SQL contre les chevauchements | `fc6a30a` | 16/16 contrôles bonus A/B réussis | Deux INSERT directs, rejet CHEVAUCHEMENT, cas adjacents et autres bungalows. |
+| 33 | 18/12/2026 16:29:07 (commit) | 3 | Intégration finale du niveau 3 et des bonus | `e64c769` | Premier HTTP : 10/12 | Deux échecs : bouton Réserver et activation du trigger ; anciens fichiers restés en place (copies). |
 
-| 27 | 18/12/2026 (heure du commit à compléter) | 3 | Documentation des pénalités d'annulation | `210b718` | Commit poussé sur niveau3 | Actualisation des notes, du suivi et du journal. |
-| 28 | 18/12/2026 (heure du commit à compléter) | 3 | Gestion des annulations en base de données | `6d03b75` | 17/17 tests BDD réussis ; 24/24 R13/R14 réexécutés | Cas officiels conformes, refus et rollback vérifiés, disponibilité libérée, historique conservé. Commit poussé ; arbre de travail propre. |
+### Correction en cours de validation
 
-**Tâche actuelle :** tester et committer la réservation sécurisée, la concurrence et les bonus. Les lignes suivantes sont un aide-mémoire, et non des travaux déclarés vérifiés. Compléter après exécution et commits réels.
+Le 18/12/2026, les quatre fichiers Base.php, Devis.php et les scripts de régression ont été remplacés et leurs empreintes comparées à l'archive : quatre OK. Le README a été restauré. Les doublons ont été déplacés dans une sauvegarde hors du dépôt (dossier créé à 16:38:41). Les tests devis mémoire (16/16), réservation (11/11), concurrence (3/3) et bonus (16/16) ont été réexécutés avec succès. Le test HTTP final n'a pas encore été transmis après correction.
 
 | Tâche restante | Date/heure réelle | Hash réel | Résultat réel |
 |---|---|---|---|
-| Réservation sécurisée (R15), routes, tests | À renseigner | À renseigner | À renseigner |
-| Preuve de concurrence sans puis avec verrou | À renseigner | À renseigner | À renseigner |
-| Bonus A : prochaine arrivée libre | À renseigner | À renseigner | À renseigner |
-| Bonus B : trigger SQL | À renseigner | À renseigner | À renseigner |
-| Intégration finale, non-régression, documentation et tag | À renseigner | À renseigner | À renseigner |
+| Correction d'intégration du devis et du trigger | À renseigner | À renseigner | HTTP niveau 3 à réexécuter |
+| Non-régression HTTP et captures | À renseigner | À renseigner | À renseigner |
+| Documentation finale et tag niveau-3 | À renseigner | À renseigner | À renseigner |
 
 ## Autorelecture individuelle
 
