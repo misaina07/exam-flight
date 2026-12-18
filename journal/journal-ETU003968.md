@@ -35,8 +35,10 @@ Les heures indiquées comme « commit » proviennent de l’historique Git (+03:
 | 19 | 18/12/2026 (heure du commit à compléter) | 2 | Sélection de la remise la plus avantageuse (R10) | `59c41f2` | 19/19 tests CLI réussis | Maximum des taux, égalité en faveur de la durée, remise arrondie et net calculé. |
 | 20 | 18/12/2026 (heure du commit à compléter) | 2 | Calcul de la taxe de séjour (R11) | `6488c39` | 14/14 tests CLI réussis | 2 000 Ar par adulte et par nuit, maximum 7 nuits. |
 | 21 | 18/12/2026 (heure du commit à compléter) | 2 | Calcul des acomptes (R12) | `8de6153` | 22/22 tests CLI réussis | 30 % du net arrondis au millier supérieur, plafond du net, seuil des 7 jours. Commit et trois règles poussés ensemble. |
+| 22 | 18/12/2026 (heure du commit à compléter) | 2 | Documentation des remises, taxes et acomptes | `7ab40bf` | Commit poussé sur niveau2 | Documentation des règles R10 à R12 actualisée. |
+| 23 | 18/12/2026 (heure du commit à compléter) | 2 | Intégration et validation du niveau 2 | `e1ace44` | 16/16 mémoire, 16/16 HTTP, 22/22 non-régression HTTP | Tous les cas A à H dont D2 conformes, refus R2 et R7 cumulés, détail des nuits, réservations inchangées. |
 
-**Tâche actuelle :** intégrer les règles R1–R12 à la route POST /devis, tester le devis détaillé en mémoire et par HTTP, puis noter le hash réel.
+**Tâche actuelle :** autorelecture personnelle, commit documentaire final et tag niveau-2.
 
 ## Autorelecture individuelle
 

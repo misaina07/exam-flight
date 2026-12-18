@@ -127,12 +127,14 @@ Adapter le tag à chaque niveau. Ne jamais créer de faux commit ni de faux rés
 - [x] N2.06 — R10 : retenir la plus forte remise (durée en cas d'égalité), jamais les cumuler ; arrondi entier. 19/19 tests réussis (`59c41f2`).
 - [x] N2.07 — R11 : taxe 2 000 Ar/adulte/nuit sur 7 nuits maximum, hors remise et payée sur place. 14/14 tests réussis (`6488c39`).
 - [x] N2.08 — R12 : acompte 30 % du net, arrondi au millier supérieur et plafonné au net ; net entier si arrivée dans moins de 7 jours. 22/22 tests réussis (`8de6153`).
-- [ ] N2.09 — Compléter POST /devis : nombre de nuits, sous-total, remise type et %, net, taxe, total, acompte, détail par nuit. Conserver les champs de saisie. Route et Devis.php préparés ; tests locaux en attente.
-- [ ] N2.10 — Vérifier les cas tarifaires et limites ci-dessous ; à ce stade, ne pas présenter une réservation fonctionnelle si le niveau 3 n'est pas disponible.
+- [x] N2.09 — Compléter POST /devis : nombre de nuits, sous-total, remise type et %, net, taxe, total, acompte, détail par nuit. Conserver les champs de saisie. Route et Devis.php validés : 16/16 en mémoire et 16/16 HTTP (`e1ace44`).
+- [x] N2.10 — Vérifier les cas tarifaires et limites ci-dessous ; à ce stade, ne pas présenter une réservation fonctionnelle si le niveau 3 n'est pas disponible.
 - [ ] N2.11 — Répondre aux questions 3 et 4, documenter les cas limites, effectuer une autorelecture.
 - [ ] N2.12 — Compléter les journaux, pousser les commits, poser et pousser `niveau-2`.
 
-**Tests d’intégration préparés :** `php tests/test-devis-niveau2.php` (SQLite mémoire) et `php tests/test-devis-niveau2.php --http` (serveur local), 16 vérifications chacun. Les résultats réels sont attendus. Les tests du niveau 1 doivent également être réexécutés.
+**Tests d’intégration préparés :** `php tests/test-devis-niveau2.php` (SQLite mémoire) et `php tests/test-devis-niveau2.php --http` (serveur local), 16/16 vérifications chacun, réussies. Le test HTTP du niveau 1 a été réexécuté et a obtenu 22/22. Commit de code : `e1ace44`.
+
+**État :** niveau 2 techniquement validé, réponses 3 et 4 rédigées ; autorelecture personnelle, commit documentaire final et tag niveau-2 à effectuer.
 
 ### Devis de référence (en Ar)
 
@@ -140,27 +142,27 @@ Reprendre les séjours et clients exacts du tableau A–H du sujet. Date simulé
 
 | Cas | Nuits | Sous-total | Remise | Net | Taxe | Total | Acompte | Observé / conforme ? |
 |---|---:|---:|---:|---:|---:|---:|---:|---|
-| A | 3 | 612000 | 0 | 612000 | 12000 | 624000 | 184000 | |
-| B | 7 | 1332000 | 133200 | 1198800 | 28000 | 1226800 | 360000 | |
-| C | 7 | 1332000 | 133200 | 1198800 | 28000 | 1226800 | 360000 | |
-| D | 5 | 936000 | 74880 | 861120 | 30000 | 891120 | 259000 | |
-| D2 | 5 | 936000 | 46800 | 889200 | 20000 | 909200 | 267000 | |
-| E | 5 | 1350000 | 0 | 1350000 | 20000 | 1370000 | 405000 | |
-| F | 14 | 3700000 | 555000 | 3145000 | 28000 | 3173000 | 944000 | |
-| G | 10 | 2600000 | 260000 | 2340000 | 28000 | 2368000 | 2340000 | |
-| H | 6 | 1728000 | 0 | 1728000 | 24000 | 1752000 | 519000 | |
+| A | 3 | 612000 | 0 | 612000 | 12000 | 624000 | 184000 |Conforme (mémoire + HTTP) |
+| B | 7 | 1332000 | 133200 | 1198800 | 28000 | 1226800 | 360000 |Conforme (mémoire + HTTP) |
+| C | 7 | 1332000 | 133200 | 1198800 | 28000 | 1226800 | 360000 |Conforme (mémoire + HTTP) |
+| D | 5 | 936000 | 74880 | 861120 | 30000 | 891120 | 259000 |Conforme (mémoire + HTTP) |
+| D2 | 5 | 936000 | 46800 | 889200 | 20000 | 909200 | 267000 |Conforme (mémoire + HTTP) |
+| E | 5 | 1350000 | 0 | 1350000 | 20000 | 1370000 | 405000 |Conforme (mémoire + HTTP) |
+| F | 14 | 3700000 | 555000 | 3145000 | 28000 | 3173000 | 944000 |Conforme (mémoire + HTTP) |
+| G | 10 | 2600000 | 260000 | 2340000 | 28000 | 2368000 | 2340000 |Conforme (mémoire + HTTP) |
+| H | 6 | 1728000 | 0 | 1728000 | 24000 | 1752000 | 519000 |Conforme (mémoire + HTTP) |
 
 Autres vérifications :
 
-- [ ] Prix Vanille du jeudi 04/02/2027 : 180 000 Ar.
-- [ ] Prix Vanille du vendredi 05/02/2027 : 216 000 Ar.
-- [ ] Prix Vanille du vendredi 16/07/2027 : 324 000 Ar.
-- [ ] 24–27/12/2027 : refus, cinq nuits minimum.
-- [ ] 14–16/07/2027 : refus, trois nuits minimum.
-- [ ] 20–23/12/2027 : accepté.
-- [ ] Tester les transitions de saison et le passage d'année.
-- [ ] Tester exactement 7 jours avant l'arrivée et moins de 7 jours.
-- [ ] Tester un email connu avec majuscules/espaces et des réservations annulées ou futures qui ne comptent pas pour la fidélité.
+- [x] Prix Vanille du jeudi 04/02/2027 : 180 000 Ar.
+- [x] Prix Vanille du vendredi 05/02/2027 : 216 000 Ar.
+- [x] Prix Vanille du vendredi 16/07/2027 : 324 000 Ar.
+- [x] 24–27/12/2027 : refus, cinq nuits minimum.
+- [x] 14–16/07/2027 : refus, trois nuits minimum.
+- [x] 20–23/12/2027 : accepté.
+- [x] Tester les transitions de saison et le passage d'année.
+- [x] Tester exactement 7 jours avant l'arrivée et moins de 7 jours.
+- [x] Tester un email connu avec majuscules/espaces et des réservations annulées ou futures qui ne comptent pas pour la fidélité.
 
 | Commit conseillé | Tâches | Hash réel |
 |---|---|---|
@@ -172,7 +174,7 @@ Autres vérifications :
 | Sélection de la remise la plus avantageuse | N2.06 | `59c41f2` |
 | Calcul de la taxe de séjour | N2.07 | `6488c39` |
 | Calcul des acomptes | N2.08 | `8de6153` |
-| Intégration et validation du niveau 2 | N2.09–N2.11 | |
+| Intégration et validation du niveau 2 | N2.09–N2.10 | `e1ace44` |
 
 ## 5. Niveau 3 — Réservation sûre et annulation
 

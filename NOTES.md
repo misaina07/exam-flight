@@ -31,9 +31,15 @@ Les classes créées et leurs responsabilités sont documentées après leur mis
 | `src/Fidelite.php` | R9 : compte les séjours CONFIRMEE dont le départ est au plus tard le jour simulé, via une requête paramétrée et un courriel normalisé ; aucun taux fidélité en haute saison. 22/22 tests PHP réussis (`24e1904`). |
 | `src/TaxeSejour.php` | R11 : taxe calculée pour les adultes sur au maximum 7 nuits, non remisée ; 14/14 tests réussis (`6488c39`). |
 | `src/Acompte.php` | R12 : 30 % du net arrondis au millier supérieur, plafonnés au net, net entier dans moins de 7 jours ; 22/22 tests réussis (`8de6153`). |
-| `src/Devis.php` | Coordonne les règles R1 à R12 sur une connexion fournie ; produit les erreurs, les lignes, le détail et les montants bruts réutilisables ; intégration préparée et tests en attente. |
+| `src/Devis.php` | Coordonne les règles R1 à R12 sur une connexion fournie ; produit les erreurs, les lignes, le détail et les montants bruts réutilisables ; intégration vérifiée : 16/16 en mémoire et 16/16 par HTTP (`e1ace44`). |
 
-La route `POST /devis` est implémentée dans `public/index.php` : conserver les saisies brutes, appeler les validations, puis la disponibilité uniquement si les validations réussissent. Elle ne modifie aucune réservation et ne propose pas le bouton de réservation. Son exécution HTTP au niveau 1 a été vérifiée par l’étudiant : 22/22 contrôles réussis (commit `d4d983d`). Au niveau 2, la route délègue désormais le devis complet à Devis::calculer ; ses nouveaux tests CLI et HTTP sont préparés, en attente d’exécution.
+La route `POST /devis` est implémentée dans `public/index.php` : conserver les saisies brutes, appeler les validations, puis la disponibilité uniquement si les validations réussissent. Elle ne modifie aucune réservation et ne propose pas le bouton de réservation. Son exécution HTTP au niveau 1 a été vérifiée par l’étudiant : 22/22 contrôles réussis (commit `d4d983d`). Au niveau 2, la route délègue désormais le devis complet à Devis::calculer ; ses nouveaux tests ont obtenu 16/16 en mémoire et 16/16 HTTP ; les 22/22 tests HTTP du niveau 1 ont aussi été réexécutés avec succès.
+
+## Choix concernant la base SQLite
+
+Le schéma fourni contient déjà les bungalows, fermetures et réservations ainsi que les colonnes nécessaires au calcul des devis et aux futures annulations. Les niveaux 1 et 2 ne nécessitent donc pas de modification de `schema.sql` ni de `seed.sql`. La disponibilité et la fidélité utilisent les requêtes SQL paramétrées de leurs classes respectives. Les tests de devis en mémoire et par HTTP confirment l’absence de modification des réservations.
+
+Au niveau 3, le contrôle transactionnel devra être vérifié avant tout ajout de protection supplémentaire. Un déclencheur SQL séparé est prévu par le bonus B ; il sera testé après la preuve de concurrence pour ne pas masquer le défaut sans verrou. Un ajout d’index ne sera envisagé que si un besoin de performance est constaté.
 
 ## Cas limites repérés (au moins 5)
 
@@ -99,6 +105,9 @@ Résultats transmis par l’étudiant : `php tests/test-validation.php` (24/24, 
 | 56 | R12 | Arrivée exactement à 7 jours puis à 6 jours | 30 % arrondis au millier, puis net entier | test-acompte.php |
 | 57 | R12 | 30 % = 1 000,2 Ar | Acompte 2 000 Ar, sans arrondi intermédiaire | test-acompte.php |
 | 58 | R12 | Net inférieur à 1 000 Ar | Acompte plafonné au net | test-acompte.php |
+| 59 | R2/R7 | Un bungalow occupé et un séjour haute saison trop court | Les deux refus sont affichés ensemble | test-devis-niveau2.php (mémoire et HTTP) |
+| 60 | R1–R12 | Devis A–H, dont D2 | Tous les montants de référence sont conformes ; détail nuit par nuit | test-devis-niveau2.php (mémoire et HTTP) |
+| 61 | Niveaux 1–2 | Calcul d'un devis | Aucune réservation créée ni modifiée | tests de devis, contrôle de l’historique avant/après |
 
 ## Tableau des chevauchements (niveau 1)
 
