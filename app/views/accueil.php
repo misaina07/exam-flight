@@ -2,6 +2,8 @@
 $e = fn ($v) => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8');
 $ar = fn ($n) => number_format((int) $n, 0, ',', ' ') . ' Ar';
 $s = $saisie;
+$idChoisi = (string) ($s['id_bungalow'] ?? '1');
+$idsBungalows = array_map(fn ($b) => (string) $b['id'], $bungalows);
 ?><!doctype html>
 <html lang="fr">
 <head>
@@ -40,8 +42,11 @@ $s = $saisie;
   <form method="post" action="/devis" class="grille">
     <label>Bungalow
       <select name="id_bungalow">
+        <?php if (!in_array($idChoisi, $idsBungalows, true)): ?>
+          <option value="<?= $e($idChoisi) ?>" selected><?= $e($idChoisi === '' ? 'Bungalow non sélectionné' : 'Bungalow saisi : ' . $idChoisi) ?></option>
+        <?php endif; ?>
         <?php foreach ($bungalows as $b): ?>
-          <option value="<?= $e($b['id']) ?>" <?= ((int) ($s['id_bungalow'] ?? 1) === (int) $b['id']) ? 'selected' : '' ?>>
+          <option value="<?= $e($b['id']) ?>" <?= ($idChoisi === (string) $b['id']) ? 'selected' : '' ?>>
             <?= $e($b['nom']) ?> — <?= $e($b['capacite']) ?> pl. — <?= $ar($b['prix_base']) ?>/nuit
           </option>
         <?php endforeach; ?>
