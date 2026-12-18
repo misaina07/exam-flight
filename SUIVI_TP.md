@@ -130,11 +130,11 @@ Adapter le tag à chaque niveau. Ne jamais créer de faux commit ni de faux rés
 - [x] N2.09 — Compléter POST /devis : nombre de nuits, sous-total, remise type et %, net, taxe, total, acompte, détail par nuit. Conserver les champs de saisie. Route et Devis.php validés : 16/16 en mémoire et 16/16 HTTP (`e1ace44`).
 - [x] N2.10 — Vérifier les cas tarifaires et limites ci-dessous ; à ce stade, ne pas présenter une réservation fonctionnelle si le niveau 3 n'est pas disponible.
 - [ ] N2.11 — Répondre aux questions 3 et 4, documenter les cas limites, effectuer une autorelecture.
-- [ ] N2.12 — Compléter les journaux, pousser les commits, poser et pousser `niveau-2`.
+- [x] N2.12 — Compléter les journaux, pousser les commits, poser et pousser `niveau-2` (tag confirmé sur `7ef4902`).
 
 **Tests d’intégration préparés :** `php tests/test-devis-niveau2.php` (SQLite mémoire) et `php tests/test-devis-niveau2.php --http` (serveur local), 16/16 vérifications chacun, réussies. Le test HTTP du niveau 1 a été réexécuté et a obtenu 22/22. Commit de code : `e1ace44`.
 
-**État :** niveau 2 techniquement validé, réponses 3 et 4 rédigées ; autorelecture personnelle, commit documentaire final et tag niveau-2 à effectuer.
+**État :** niveau 2 clôturé sur Git : tag `niveau-2` = `7ef4902` ; autorelecture personnelle à confirmer.
 
 ### Devis de référence (en Ar)
 
@@ -178,9 +178,9 @@ Autres vérifications :
 
 ## 5. Niveau 3 — Réservation sûre et annulation
 
-- [ ] N3.01 — Construire la table de décision d'annulation dans NOTES.md avant de coder.
-- [ ] N3.02 — R13 : calculer la pénalité sur le net, le remboursement et le reste dû.
-- [ ] N3.03 — R14 : doubler les seuils si la nuit d'arrivée est en haute saison.
+- [ ] N3.01 — Relire la table de décision proposée dans NOTES.md avant de coder et confirmer les seuils.
+- [ ] N3.02 — R13 : calculer la pénalité sur le net, le remboursement et le reste dû (code et tests préparés, à exécuter).
+- [ ] N3.03 — R14 : doubler les seuils si la nuit d'arrivée est en haute saison (code et tests préparés, à exécuter).
 - [ ] N3.04 — Ajouter POST /annuler/@id : refuser réservation inconnue, déjà annulée ou séjour terminé ; enregistrer le statut ANNULEE, la date, la pénalité et le remboursement ; afficher le reste dû.
 - [ ] N3.05 — R15 : implémenter BEGIN IMMEDIATE ; revalider les données, la disponibilité et le devis dans la même transaction que l'insertion ; enregistrer net, taxe, acompte versé.
 - [ ] N3.06 — Garantir COMMIT ou ROLLBACK dans tous les chemins après ouverture de transaction, même en cas d'exception. Passer la même connexion PDO aux fonctions concernées.

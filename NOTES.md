@@ -122,11 +122,23 @@ Tableau proposé à relire par l’étudiant :
 
 ## Table de décision de l'annulation
 
-À compléter avant toute implémentation de l'annulation.
+Conception préalable des règles R13 et R14 : le nombre de jours est la différence entre la date d'annulation simulée et la date d'arrivée. Seule la saison de la **nuit d'arrivée** détermine les seuils.
 
-| Jours avant l'arrivée | Hors haute saison | Haute saison |
-|---|---|---|
-| | | |
+| Palier hors haute saison | Palier haute saison | Pénalité sur le net |
+|---|---|---:|
+| 14 jours ou plus | 28 jours ou plus | 0 % |
+| 7 à 13 jours | 14 à 27 jours | 30 % |
+| 2 à 6 jours | 4 à 13 jours | 70 % |
+| 1 jour, jour même ou arrivée passée | 0 à 3 jours ou arrivée passée | 100 % |
+
+Les seuils en haute saison sont doublés. Une annulation le jour du départ ou après le départ sera refusée par la méthode d'annulation en base (notamment pour un séjour terminé).
+
+Calculs en ariary entiers :
+- pénalité = net × taux / 100, arrondi au plus proche, 0,5 vers le haut ;
+- remboursement = max(0, versé − pénalité) ;
+- reste dû = max(0, pénalité − versé).
+
+Cas limites à tester : seuils 14/13, 7/6, 2/1, 28/27, 14/13 haute saison, 4/3, arrivée dépassée et arrondis.
 
 ## Réponses aux questions
 
