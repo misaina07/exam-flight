@@ -23,8 +23,10 @@ Les heures indiquées comme « commit » proviennent de l’historique Git (+03:
 | 7 | 18/12/2026 (heure du commit à compléter) | 1 | Intégration et validation du niveau 1 | `d4d983d` | 24/24 validation, 16/16 disponibilité, 22/22 HTTP (62/62) | Les 15 cas officiels passent ; saisies conservées, erreurs cumulées et prioritaires contrôlées, aucune réservation modifiée. |
 | 8 | 18/12/2026 (heure du commit à compléter) | 1 | Finalisation de la documentation et tag niveau-1 | `e329e3b` | Commit et tag poussés ; arbre de travail propre | Le tag niveau-1 pointe sur e329e3b. |
 | 9 | 18/12/2026 (heure du commit à compléter) | 2 | Calcul des tarifs saisonniers (R5) | `89f391b` | 28/28 tests CLI réussis | Bornes incluses, changement d’année, année bissextile et dates invalides. Branche niveau2, push confirmé. |
+| 10 | 18/12/2026 (heure du commit à compléter) | 2 | Documentation des tarifs saisonniers | `10c085d` | Commit poussé sur niveau2 | Documentation R5 et suivi. |
+| 11 | 18/12/2026 (heure du commit à compléter) | 2 | Gestion des majorations du weekend (R6) | `1e3705f` | 20/20 tests R6 réussis ; 28/28 R5 réexécutés | Coefficients multiplicatifs, vendredi et samedi, arrondi unique entier. |
 
-**Tâche actuelle :** R6, code et 20 tests préparés ; exécuter, vérifier, commiter, puis relever le hash.
+**Tâche actuelle :** R7 — code et 23 tests préparés ; exécuter, vérifier, commiter, puis relever le hash.
 
 ## Autorelecture individuelle
 

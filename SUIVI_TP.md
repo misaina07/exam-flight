@@ -120,8 +120,8 @@ Adapter le tag à chaque niveau. Ne jamais créer de faux commit ni de faux rés
 **Objectif :** un devis détaillé, reproductible et conforme aux montants du sujet.
 
 - [x] N2.01 — R5 : saison calculée pour chaque nuit, bornes incluses (haute 150 %, moyenne 120 %, basse 100 %). Test CLI R5 : 28/28 réussis (`89f391b`).
-- [ ] N2.02 — R6 : vendredi et samedi à 120 %, multiplicatif avec la saison ; arrondi entier à l'ariary le plus proche. Code et 20 tests préparés, exécution PHP et commit en attente.
-- [ ] N2.03 — R7 : minimum 5 nuits si une nuit du 24/12 au 01/01 ; sinon 3 si une nuit haute saison ; sinon 1. Après validation, afficher ensemble refus de disponibilité et de séjour minimal s'ils coexistent.
+- [x] N2.02 — R6 : vendredi et samedi à 120 %, multiplicatif avec la saison ; arrondi entier à l'ariary le plus proche. 20/20 tests réussis (`1e3705f`).
+- [ ] N2.03 — R7 : minimum 5 nuits si une nuit du 24/12 au 01/01 ; sinon 3 si une nuit haute saison ; sinon 1. Après validation, afficher ensemble refus de disponibilité et de séjour minimal s'ils coexistent. Classe métier et 23 tests préparés, exécution et intégration en attente.
 - [ ] N2.04 — R8 : remise 10 % dès 7 nuits, 15 % dès 14 nuits.
 - [ ] N2.05 — R9 : compter en SQL les séjours CONFIRMEE terminés (départ <= date simulée), email normalisé ; fidélité 5 % dès 2 séjours, 8 % dès 5, interdite si une nuit est haute saison.
 - [ ] N2.06 — R10 : retenir la plus forte remise (durée en cas d'égalité), jamais les cumuler ; arrondi entier.
@@ -163,7 +163,7 @@ Autres vérifications :
 | Commit conseillé | Tâches | Hash réel |
 |---|---|---|
 | Calcul des tarifs saisonniers | N2.01 | `89f391b` |
-| Gestion des majorations du week-end | N2.02 | |
+| Gestion des majorations du week-end | N2.02 | `1e3705f` |
 | Contrôle des séjours minimaux | N2.03 | |
 | Calcul des remises de longue durée | N2.04 | |
 | Gestion de la fidélité et sélection de la remise | N2.05–N2.06 | |
@@ -239,8 +239,8 @@ Repartir d'une base de démonstration propre pour chaque scénario, en préserva
 | R3 | Capacité | N1.03 | `src/Validation.php` : `validerDemande()` | 24/24 tests de validation au total (`64808f9`) | Testée en CLI |
 | R4 | Durée et adulte | N1.04 | `src/Validation.php` : `validerDemande()` | 24/24 tests de validation au total (`64808f9`) | Testée en CLI |
 | R5 | Saisons | N2.01 | `src/Saison.php` : `coefficient()`, `estHaute()` | 28/28 tests R5 | Testée en CLI |
-| R6 | Week-end | N2.02 | `src/Tarification.php` : `prixNuit()` | 20 tests préparés, non exécutés | Proposée, à tester |
-| R7 | Séjour minimal | N2.03 | | | À faire |
+| R6 | Week-end | N2.02 | `src/Tarification.php` : `prixNuit()` | 20/20 tests PHP réussis | Testée en CLI |
+| R7 | Séjour minimal | N2.03 | `src/SejourMinimal.php` : `minimum()`, `valider()` | 23 tests préparés, non exécutés | Proposée, à tester |
 | R8 | Longue durée | N2.04 | | | À faire |
 | R9 | Fidélité | N2.05 | | | À faire |
 | R10 | Remises non cumulables | N2.06 | | | À faire |

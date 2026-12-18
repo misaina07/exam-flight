@@ -25,7 +25,8 @@ Les classes créées et leurs responsabilités sont documentées après leur mis
 | `src/Dates.php` | Outils de dates et de calcul du nombre de nuits fournis par le kit. |
 | `src/Base.php` | Connexion PDO SQLite fournie par le kit. |
 | `src/Saison.php` | R5 : `coefficient()` retourne 100, 120 ou 150 pour la nuit donnée ; `estHaute()` facilite les règles ultérieures. Tests R5 : 28/28 réussis (`89f391b`). |
-| `src/Tarification.php` | R6 : `prixNuit()` applique les coefficients de saison et du vendredi/samedi, puis un arrondi entier unique. Code proposé ; tests PHP à exécuter. |
+| `src/Tarification.php` | R6 : `prixNuit()` applique les coefficients de saison et du vendredi/samedi, puis un arrondi entier unique. 20/20 tests PHP réussis (`1e3705f`). |
+| `src/SejourMinimal.php` | R7 : minimum de 1, 3 ou 5 nuits selon les nuits occupées, avec priorité aux fêtes du 24 décembre au 1er janvier. Code préparé, tests PHP à exécuter. |
 
 La route `POST /devis` est implémentée dans `public/index.php` : conserver les saisies brutes, appeler les validations, puis la disponibilité uniquement si les validations réussissent. Elle ne modifie aucune réservation et ne propose pas le bouton de réservation. Son exécution HTTP a été vérifiée par l’étudiant : 22/22 contrôles réussis (commit `d4d983d`), dont les 15 jeux d’essai officiels, la conservation des saisies et l’absence de modification des réservations.
 
@@ -68,6 +69,10 @@ Résultats transmis par l’étudiant : `php tests/test-validation.php` (24/24, 
 | 31 | R5 | 15 puis 16 septembre | 150 % puis 120 % | test-saison.php |
 | 32 | R5 | 31 décembre puis 1er janvier | Haute saison sur les deux nuits | test-saison.php |
 | 33 | R5 | 29 février bissextile et date impossible | Nuit valide à 100 %, date impossible refusée | test-saison.php |
+| 34 | R6 | Vendredi et samedi en basse saison, dimanche sans majoration | 216 000 Ar puis 180 000 Ar pour Vanille | test-tarification.php |
+| 35 | R6 | Vendredi en haute saison | 180 000 × 150 % × 120 % = 324 000 Ar | test-tarification.php, exemple du sujet |
+| 36 | R6 | Demi-ariary : 7,5 Ar | Arrondi à 8 Ar | test-tarification.php |
+| 37 | R6 | Saison moyenne + week-end, petit montant | Une seule opération d'arrondi sur le produit ; 2 × 120 % × 120 % = 3 Ar | test-tarification.php |
 
 ## Tableau des chevauchements (niveau 1)
 
