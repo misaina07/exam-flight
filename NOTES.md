@@ -16,23 +16,28 @@ Comme le TP est réalisé individuellement, l'étudiant ETU003968 assure les res
 
 ## Architecture choisie
 
-À compléter après la conception ou les modifications réelles.
-
-Classes créées dans `src/` et rôle de chacune (une ligne par classe).
+Les classes créées et leurs responsabilités sont documentées après leur mise en œuvre réelle.
 
 | Classe | Rôle |
 |---|---|
-| | |
+| `src/Validation.php` | Concerne la validation des dates de séjour selon R1 via `Validation::validerDates()` ; la classe est préparée pour accueillir ultérieurement les méthodes liées à R3 et R4, sans les implémenter actuellement |
 
 ## Cas limites repérés (au moins 5)
 
+Ces cas ont été vérifiés par `tests/test-validation.php` avec 10/10 tests réussis.
+
 | N° | Exigence | Cas limite | Décision prise | Comment vérifié |
 |---|---|---|---|---|
-| 1 | | | | |
-| 2 | | | | |
-| 3 | | | | |
-| 4 | | | | |
-| 5 | | | | |
+| 1 | R1 | Séjour valide | Aucun refus | Script CLI, test « Séjour valide » |
+| 2 | R1 | Arrivée le jour même | Accepté | Script CLI, test « Arrivée le jour même » |
+| 3 | R1 | Arrivée antérieure à la date du jour | Arrivée passée refusée | Script CLI, test « Arrivée dans le passé » |
+| 4 | R1 | Arrivée au 30 février | Date invalide refusée seule | Script CLI, test « Arrivée au 30 février » |
+| 5 | R1 | Départ au 30 février | Date invalide refusée seule | Script CLI, test « Départ au 30 février » |
+| 6 | R1 | Départ égal à l'arrivée | Départ refusé | Script CLI, test « Départ identique à l’arrivée » |
+| 7 | R1 | Départ antérieur à l'arrivée | Départ refusé | Script CLI, test « Départ avant l’arrivée » |
+| 8 | R1 | Format de date incorrect | Date invalide au format AAAA-MM-JJ | Script CLI, test « Format incorrect » |
+| 9 | R1 | Date d'arrivée vide | Date invalide au format AAAA-MM-JJ | Script CLI, test « Date vide » |
+| 10 | R1 | Date simulée invalide | Date du jour simulée refusée proprement | Script CLI, test « Date du jour simulée invalide » |
 
 ## Table de décision de l'annulation
 
@@ -58,10 +63,10 @@ Classes créées dans `src/` et rôle de chacune (une ligne par classe).
 
 ## Bogue le plus instructif
 
-À compléter avec un bogue réellement rencontré.
+Aucun bogue rencontré n'est déclaré à ce stade.
 
-- Symptomes :
-- Cause :
-- Correction :
-- Test de vérification :
-- Hash du commit :
+- Symptômes : à compléter seulement après un bogue réellement rencontré.
+- Cause : à compléter seulement après un bogue réellement rencontré.
+- Correction : à compléter seulement après un bogue réellement rencontré.
+- Test de vérification : à compléter seulement après un bogue réellement rencontré.
+- Hash du commit : à compléter seulement après un bogue réellement rencontré.

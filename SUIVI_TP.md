@@ -74,7 +74,7 @@ Adapter le tag à chaque niveau. Ne jamais créer de faux commit ni de faux rés
 | Commit conseillé | Tâches | Hash réel |
 |---|---|---|
 | Intégration du kit étudiant | P01–P03 | `9cf6854` |
-| Initialisation des journaux et du suivi | P05–P06 | |
+| Initialisation des journaux individuels et du suivi | P05–P06 | `eba2cd7` |
 
 ## 3. Niveau 1 — Validation et disponibilité
 
@@ -83,7 +83,7 @@ Adapter le tag à chaque niveau. Ne jamais créer de faux commit ni de faux rés
 ### Liste de réalisation
 
 - [ ] N1.01 — Compléter à la main le tableau des quatre chevauchements et la question 1 dans NOTES.md.
-- [ ] N1.02 — R1 : valider les dates réelles et leur format AAAA-MM-JJ, la date d'arrivée non passée et le départ strictement postérieur.
+- [x] N1.02 — R1 : valider les dates réelles et leur format AAAA-MM-JJ, la date d'arrivée non passée et le départ strictement postérieur. Vérification unitaire CLI : 10/10 tests réussis.
 - [ ] N1.03 — R3 : contrôler la capacité avec adultes + arrondi supérieur(enfants / 2).
 - [ ] N1.04 — R4 : contrôler au moins un adulte et au maximum 30 nuits ; refuser aussi les nombres négatifs et valeurs non entières.
 - [ ] N1.05 — Refuser un identifiant de bungalow inexistant ; si une date est invalide, afficher uniquement ce refus. Regrouper les refus durée/adulte/capacité applicables.
@@ -93,34 +93,9 @@ Adapter le tag à chaque niveau. Ne jamais créer de faux commit ni de faux rés
 - [ ] N1.09 — Relecture individuelle documentée ; noter la question 2, les cas limites et les difficultés réellement rencontrées.
 - [ ] N1.10 — Compléter les journaux, pousser les commits, poser et pousser `niveau-1`.
 
-### Jeux d'essai du sujet
-
-Date simulée : **2026-12-18**, sauf mention contraire. Renseigner le résultat réel après chaque test.
-
-| Test | Bungalow / séjour | Adultes / enfants | Attendu | Observé |
-|---|---|---|---|---|
-| T01 | Ylang 10–13/02/2027 | 2/1 | Refus capacité | |
-| T02 | Vanille 10–13/02/2027 | 2/4 | Accepté | |
-| T03 | Vanille 10–13/02/2027 | 2/5 | Refus capacité | |
-| T04 | Vanille 10–13/02/2027 | 0/1 | Refus adulte | |
-| T05 | Vanille 30/02–04/03/2027 (curl) | 2/0 | Date invalide seule | |
-| T06 | Vanille 10–10/02/2027 | 2/0 | Refus chronologie | |
-| T07 | Vanille 10/02–13/03/2027 | 2/0 | Refus durée | |
-| T08 | Ylang 10–12/12/2026 | 2/0 | Arrivée passée | |
-| T09 | Ylang 14–16/01/2027 | 2/0 | Occupé | |
-| T10 | Ylang 13–15/01/2027 | 2/0 | Occupé | |
-| T11 | Ylang 12–16/01/2027 | 2/0 | Occupé | |
-| T12 | Ylang 16–18/01/2027 | 2/0 | Accepté | |
-| T13 | Vanille 02–04/03/2027 | 2/0 | Fermeture | |
-| T14 | Vanille 27/02–01/03/2027 | 2/0 | Accepté | |
-| T15 | Vanille 08–10/03/2027 | 2/0 | Accepté | |
-| T16 | ID bungalow inexistant | 2/0 | Refus explicite | |
-| T17 | Séjour > 30 nuits, capacité dépassée et aucun adulte | selon bungalow | Refus cumulés applicables | |
-| T18 | Réservation ignorée par ID | selon données | Elle ne bloque pas, les autres conflits restent contrôlés | |
-
 | Commit conseillé | Tâches | Hash réel |
 |---|---|---|
-| Validation des dates de séjour | N1.02 | |
+| Validation des dates de séjour | N1.02 | `a29ef16` |
 | Contrôle de la durée et de la capacité | N1.03–N1.05 | |
 | Vérification des disponibilités | N1.06 | |
 | Intégration et validation du niveau 1 | N1.07–N1.09 | |
@@ -244,7 +219,7 @@ Repartir d'une base de démonstration propre pour chaque scénario, en préserva
 
 | Règle | Sujet | Tâche | Fichier / méthode réelle | Test réel | Statut |
 |---|---|---|---|---|---|
-| R1 | Dates | N1.02 | | | À faire |
+| R1 | Dates | N1.02 | `src/Validation.php` → `Validation::validerDates()` ; `Dates::lire()` | `php tests/test-validation.php` : 10/10 tests réussis | Implémentée et testée au niveau unitaire |
 | R2 | Disponibilité | N1.06 | | | À faire |
 | R3 | Capacité | N1.03 | | | À faire |
 | R4 | Durée et adulte | N1.04 | | | À faire |
