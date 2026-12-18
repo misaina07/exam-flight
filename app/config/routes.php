@@ -1,0 +1,19 @@
+<?php
+
+/**
+ * Application routes.
+ *
+ * @var \flight\net\Router $router
+ * @var \flight\Engine<object> $app
+ * @var \App\Utils\Config $config
+ */
+
+use App\Controller\HomeController;
+use App\Controller\PostController;
+use App\Middleware\SecurityHeadersMiddleware;
+use App\Utils\DatabaseFactory;
+use flight\net\Router;
+
+$router->group('', function (Router $router) use ($config) {
+    $router->get('/test', function(){ echo "test"; });
+}, [SecurityHeadersMiddleware::class]);
