@@ -91,7 +91,7 @@ Adapter le tag à chaque niveau. Ne jamais créer de faux commit ni de faux rés
 - [x] N1.07 — Ajouter POST /devis et transmettre saisie, résultat et messages à la vue. Contrôler la disponibilité seulement après validation. Route exécutée et contrôlée (22/22 tests HTTP).
 - [x] N1.08 — Tester tous les cas ci-dessous sur une base de démonstration.
 - [ ] N1.09 — Relecture individuelle documentée ; noter la question 2, les cas limites et les difficultés réellement rencontrées.
-- [ ] N1.10 — Compléter les journaux, pousser les commits, poser et pousser `niveau-1`.
+- [x] N1.10 — Compléter les journaux, pousser les commits, poser et pousser `niveau-1` (tag confirmé sur `e329e3b`).
 
 | Commit conseillé | Tâches | Hash réel |
 |---|---|---|
@@ -100,7 +100,7 @@ Adapter le tag à chaque niveau. Ne jamais créer de faux commit ni de faux rés
 | Vérification des disponibilités | N1.06 | `4adb19c` |
 | Intégration et validation du niveau 1 | N1.07–N1.08 | `d4d983d` |
 
-**État :** niveau 1 techniquement validé ; relecture individuelle, commit documentaire et tag finaux à effectuer.
+**État :** niveau 1 clôturé sur Git (`niveau-1` = `e329e3b`) ; les rubriques de relecture personnelle restent à confirmer par l’étudiant.
 
 **Commit documentaire R1 :** `a8245c3`.
 
@@ -119,8 +119,8 @@ Adapter le tag à chaque niveau. Ne jamais créer de faux commit ni de faux rés
 
 **Objectif :** un devis détaillé, reproductible et conforme aux montants du sujet.
 
-- [ ] N2.01 — R5 : saison calculée pour chaque nuit, bornes incluses (haute 150 %, moyenne 120 %, basse 100 %).
-- [ ] N2.02 — R6 : vendredi et samedi à 120 %, multiplicatif avec la saison ; arrondi entier à l'ariary le plus proche.
+- [x] N2.01 — R5 : saison calculée pour chaque nuit, bornes incluses (haute 150 %, moyenne 120 %, basse 100 %). Test CLI R5 : 28/28 réussis (`89f391b`).
+- [ ] N2.02 — R6 : vendredi et samedi à 120 %, multiplicatif avec la saison ; arrondi entier à l'ariary le plus proche. Code et 20 tests préparés, exécution PHP et commit en attente.
 - [ ] N2.03 — R7 : minimum 5 nuits si une nuit du 24/12 au 01/01 ; sinon 3 si une nuit haute saison ; sinon 1. Après validation, afficher ensemble refus de disponibilité et de séjour minimal s'ils coexistent.
 - [ ] N2.04 — R8 : remise 10 % dès 7 nuits, 15 % dès 14 nuits.
 - [ ] N2.05 — R9 : compter en SQL les séjours CONFIRMEE terminés (départ <= date simulée), email normalisé ; fidélité 5 % dès 2 séjours, 8 % dès 5, interdite si une nuit est haute saison.
@@ -162,7 +162,7 @@ Autres vérifications :
 
 | Commit conseillé | Tâches | Hash réel |
 |---|---|---|
-| Calcul des tarifs saisonniers | N2.01 | |
+| Calcul des tarifs saisonniers | N2.01 | `89f391b` |
 | Gestion des majorations du week-end | N2.02 | |
 | Contrôle des séjours minimaux | N2.03 | |
 | Calcul des remises de longue durée | N2.04 | |
@@ -238,8 +238,8 @@ Repartir d'une base de démonstration propre pour chaque scénario, en préserva
 | R2 | Disponibilité | N1.06 | `src/Disponibilite.php` : `estDisponible()` | 16/16 tests de disponibilité (`4adb19c`) | Testée en CLI |
 | R3 | Capacité | N1.03 | `src/Validation.php` : `validerDemande()` | 24/24 tests de validation au total (`64808f9`) | Testée en CLI |
 | R4 | Durée et adulte | N1.04 | `src/Validation.php` : `validerDemande()` | 24/24 tests de validation au total (`64808f9`) | Testée en CLI |
-| R5 | Saisons | N2.01 | | | À faire |
-| R6 | Week-end | N2.02 | | | À faire |
+| R5 | Saisons | N2.01 | `src/Saison.php` : `coefficient()`, `estHaute()` | 28/28 tests R5 | Testée en CLI |
+| R6 | Week-end | N2.02 | `src/Tarification.php` : `prixNuit()` | 20 tests préparés, non exécutés | Proposée, à tester |
 | R7 | Séjour minimal | N2.03 | | | À faire |
 | R8 | Longue durée | N2.04 | | | À faire |
 | R9 | Fidélité | N2.05 | | | À faire |

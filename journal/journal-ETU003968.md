@@ -21,8 +21,10 @@ Les heures indiquées comme « commit » proviennent de l’historique Git (+03:
 | 5 | 18/12/2026 13:28:36 (commit) | 1 | Contrôle de la durée et de la capacité (R3/R4) | `64808f9` | 24/24 tests de validation, dont les 10 tests R1 | Participants non entiers ou négatifs, durée et capacité, bungalow inexistant, refus cumulés. Premier commit tenté sans git add ; corrigé. Base SQLite exclue du suivi Git. |
 | 6 | 18/12/2026 13:41:41 (commit) | 1 | Vérification des disponibilités (R2) | `4adb19c` | 16/16 tests de disponibilité | Chevauchements et périodes adjacentes, fermetures, statut ANNULEE, exclusion par ID et isolation des bungalows. |
 | 7 | 18/12/2026 (heure du commit à compléter) | 1 | Intégration et validation du niveau 1 | `d4d983d` | 24/24 validation, 16/16 disponibilité, 22/22 HTTP (62/62) | Les 15 cas officiels passent ; saisies conservées, erreurs cumulées et prioritaires contrôlées, aucune réservation modifiée. |
+| 8 | 18/12/2026 (heure du commit à compléter) | 1 | Finalisation de la documentation et tag niveau-1 | `e329e3b` | Commit et tag poussés ; arbre de travail propre | Le tag niveau-1 pointe sur e329e3b. |
+| 9 | 18/12/2026 (heure du commit à compléter) | 2 | Calcul des tarifs saisonniers (R5) | `89f391b` | 28/28 tests CLI réussis | Bornes incluses, changement d’année, année bissextile et dates invalides. Branche niveau2, push confirmé. |
 
-**Tâche en cours :** relire et valider personnellement les réponses et le code, commiter la documentation du niveau 1, puis créer le tag et renseigner son hash réel.
+**Tâche actuelle :** R6, code et 20 tests préparés ; exécuter, vérifier, commiter, puis relever le hash.
 
 ## Autorelecture individuelle
 
@@ -39,6 +41,6 @@ Sous réserve de l'accord de l'enseignant, les relectures prévues pour un binô
 
 | Niveau | Étiquette Git | Hash |
 |---|---|---|
-| 1 | `niveau-1` | |
+| 1 | `niveau-1` | `e329e3b` |
 | 2 | `niveau-2` | |
 | 3 | `niveau-3` | |
