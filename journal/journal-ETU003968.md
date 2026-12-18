@@ -27,8 +27,10 @@ Les heures indiquées comme « commit » proviennent de l’historique Git (+03:
 | 11 | 18/12/2026 (heure du commit à compléter) | 2 | Gestion des majorations du weekend (R6) | `1e3705f` | 20/20 tests R6 réussis ; 28/28 R5 réexécutés | Coefficients multiplicatifs, vendredi et samedi, arrondi unique entier. |
 | 12 | 18/12/2026 (heure du commit à compléter) | 2 | Documentation des majorations du weekend | `3b169ec` | Commit poussé sur niveau2 | Documentation R6 et suivi. |
 | 13 | 18/12/2026 (heure du commit à compléter) | 2 | Contrôle des séjours minimaux (R7) | `bd6a60f` | 23/23 tests CLI réussis | Minimum le plus strict selon toutes les nuits, départ exclu, fêtes et haute saison. |
+| 14 | 18/12/2026 (heure du commit à compléter) | 2 | Documentation des séjours minimaux | `2305b59` | Commit poussé sur niveau2 | Documentation R7 actualisée. |
+| 15 | 18/12/2026 (heure du commit à compléter) | 2 | Calcul des remises de longue durée (R8) | `c4aa1b8` | 12/12 tests CLI réussis | Taux 0/10/15 %, seuils à 7 et 14 nuits, entrées invalides refusées. |
 
-**Tâche actuelle :** R8 — taux de remise de longue durée, 12 tests préparés ; exécution et hash du commit à renseigner.
+**Tâche actuelle :** R9 — fidélité et requête SQLite ; 22 tests préparés, exécution PHP et commit en attente.
 
 ## Autorelecture individuelle
 

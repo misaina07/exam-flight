@@ -27,7 +27,8 @@ Les classes créées et leurs responsabilités sont documentées après leur mis
 | `src/Saison.php` | R5 : `coefficient()` retourne 100, 120 ou 150 pour la nuit donnée ; `estHaute()` facilite les règles ultérieures. Tests R5 : 28/28 réussis (`89f391b`). |
 | `src/Tarification.php` | R6 : `prixNuit()` applique les coefficients de saison et du vendredi/samedi, puis un arrondi entier unique. 20/20 tests PHP réussis (`1e3705f`). |
 | `src/SejourMinimal.php` | R7 : minimum de 1, 3 ou 5 nuits selon les nuits occupées, avec priorité aux fêtes du 24 décembre au 1er janvier. 23/23 tests PHP réussis (`bd6a60f`). |
-| `src/Remises.php` | R8 : `tauxLongueDuree()` choisit le taux entier 0, 10 ou 15 sans cumul des paliers. Code préparé ; tests à exécuter. |
+| `src/Remises.php` | R8 : `tauxLongueDuree()` choisit le taux entier 0, 10 ou 15 sans cumul des paliers. 12/12 tests PHP réussis (`c4aa1b8`). |
+| `src/Fidelite.php` | R9 : compte les séjours CONFIRMEE dont le départ est au plus tard le jour simulé, via une requête paramétrée et un courriel normalisé ; aucun taux fidélité en haute saison. Code et tests préparés, exécution PHP en attente. |
 
 La route `POST /devis` est implémentée dans `public/index.php` : conserver les saisies brutes, appeler les validations, puis la disponibilité uniquement si les validations réussissent. Elle ne modifie aucune réservation et ne propose pas le bouton de réservation. Son exécution HTTP a été vérifiée par l’étudiant : 22/22 contrôles réussis (commit `d4d983d`), dont les 15 jeux d’essai officiels, la conservation des saisies et l’absence de modification des réservations.
 
@@ -79,6 +80,9 @@ Résultats transmis par l’étudiant : `php tests/test-validation.php` (24/24, 
 | 40 | R7 | Départ le 24 décembre | Pas de nuit de fête si le 24 est la date du départ ; minimum 3 si séjour en haute saison | test-sejour-minimal.php |
 | 41 | R7 | Une nuit le 24 décembre ou le 1er janvier | Minimum 5 nuits, prioritaire sur le minimum haute saison | test-sejour-minimal.php |
 | 42 | R7 | Séjour de 6 nuits traversant le nouvel an | Accepté au regard de R7, minimum 5 nuits | test-sejour-minimal.php |
+| 43 | R8 | 6 puis 7 nuits | 0 % puis 10 % | test-remise-duree.php |
+| 44 | R8 | 13 puis 14 nuits | 10 % puis 15 % (sans cumul) | test-remise-duree.php |
+| 45 | R8 | Durée nulle ou négative | Taux non calculé, exception contrôlée | test-remise-duree.php |
 
 ## Tableau des chevauchements (niveau 1)
 
