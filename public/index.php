@@ -7,6 +7,8 @@ require __DIR__ . '/../vendor/autoload.php';
 use Bungalows\Base;
 use Bungalows\Devis;
 use Bungalows\GestionAnnulation;
+use Bungalows\Reservation;
+use Bungalows\ProchaineDisponibilite;
 
 Flight::set('flight.views.path', __DIR__ . '/../app/views');
 
@@ -27,6 +29,10 @@ function page(array $extra = [], ?PDO $db = null): void
         'saisie' => [],
         'resultat' => null,
         'message' => null,
+        'recherche' => [],
+        'recherche_effectuee' => false,
+        'prochaine' => null,
+        'erreur_recherche' => null,
     ]);
 }
 
@@ -109,9 +115,40 @@ Flight::route('POST /annuler/@id', function ($id): void {
         ], $db);
     } catch (DomainException $e) {
         page(['jour' => $jour, 'message' => ['type' => 'erreur', 'texte' => $e->getMessage()]], $db);
+    } catch (PDOException $e) {
+        error_log($e->getMessage());
+        page(['jour'=>$jour,'message'=>['type'=>'erreur','texte'=>'Annulation impossible. Réessayez.']], $db);
     }
 });
 
-// À AJOUTER : POST /reserver — enregistrement sécurisé.
+Flight::route('POST /reserver', function (): void {
+    $db = Base::ouvrir();
+    $saisie = demande();
+    $jour = jourDuFormulaire();
+    try {
+        $r = Reservation::enregistrer($db, $saisie, $jour);
+        page(['jour'=>$jour, 'saisie'=>$saisie, 'resultat'=>$r,
+            'message'=>$r['id'] !== null
+                ? ['type'=>'ok','texte'=>'Réservation confirmée n° ' . $r['id'] . ' — acompte versé.']
+                : ['type'=>'erreur','texte'=>'Réservation refusée.']], $db);
+    } catch (PDOException $e) {
+        error_log($e->getMessage());
+        page(['jour'=>$jour,'saisie'=>$saisie,
+            'message'=>['type'=>'erreur','texte'=>'Enregistrement impossible. Réessayez.']], $db);
+    }
+});
+
+Flight::route('POST /disponibilite', function (): void {
+    $db = Base::ouvrir();
+    $d = Flight::request()->data;
+    $recherche = ['id_bungalow'=>champTexte($d->id_bungalow),
+        'nuits'=>champTexte($d->nuits),'debut'=>champTexte($d->debut)];
+    try {
+        $date = ProchaineDisponibilite::chercher($db, $recherche['id_bungalow'], $recherche['nuits'], $recherche['debut']);
+        page(['recherche'=>$recherche,'recherche_effectuee'=>true,'prochaine'=>$date], $db);
+    } catch (DomainException $e) {
+        page(['recherche'=>$recherche,'erreur_recherche'=>$e->getMessage()], $db);
+    }
+});
 
 Flight::start();

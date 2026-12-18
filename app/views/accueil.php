@@ -100,6 +100,27 @@ $idsBungalows = array_map(fn ($b) => (string) $b['id'], $bungalows);
 <?php endif; ?>
 
 <section>
+  <h2>Prochaine arrivée libre</h2>
+  <form method="post" action="/disponibilite" class="grille">
+    <label>Bungalow <select name="id_bungalow">
+      <?php foreach ($bungalows as $b): ?>
+        <option value="<?= $e($b['id']) ?>" <?= (string)($recherche['id_bungalow'] ?? '1') === (string)$b['id'] ? 'selected' : '' ?>><?= $e($b['nom']) ?></option>
+      <?php endforeach; ?>
+    </select></label>
+    <label>Nombre de nuits <input type="number" name="nuits" min="1" max="366" value="<?= $e($recherche['nuits'] ?? 3) ?>" required></label>
+    <label>Début de recherche <input type="date" name="debut" value="<?= $e($recherche['debut'] ?? $jour) ?>" required></label>
+    <input type="hidden" name="jour" value="<?= $e($jour) ?>">
+    <button type="submit">Rechercher</button>
+  </form>
+  <?php if ($erreur_recherche !== null): ?>
+    <p class="erreur"><?= $e($erreur_recherche) ?></p>
+  <?php elseif ($recherche_effectuee): ?>
+    <p class="ok">Prochaine arrivée libre : <?= $e($prochaine ?? 'aucune dans un an') ?></p>
+    <small>Disponibilité seule, sous réserve des autres règles au moment de réserver.</small>
+  <?php endif; ?>
+</section>
+
+<section>
   <h2>Réservations</h2>
   <table>
     <tr><th>N°</th><th>Bungalow</th><th>Client</th><th>Séjour</th><th class="n">Net</th><th class="n">Versé</th><th>Statut</th><th></th></tr>
