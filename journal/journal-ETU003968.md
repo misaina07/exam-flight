@@ -39,7 +39,10 @@ Les heures indiquées comme « commit » proviennent de l’historique Git (+03:
 | 23 | 18/12/2026 (heure du commit à compléter) | 2 | Intégration et validation du niveau 2 | `e1ace44` | 16/16 mémoire, 16/16 HTTP, 22/22 non-régression HTTP | Tous les cas A à H dont D2 conformes, refus R2 et R7 cumulés, détail des nuits, réservations inchangées. |
 | 24 | 18/12/2026 (heure du commit à compléter) | 2 | Finalisation de la documentation du niveau 2 | `7ef4902` | Commit et tag niveau-2 poussés | Tag niveau-2 pointe vers ce commit ; trois documents mis à jour. |
 
-**Tâche actuelle :** relire la table de décision d’annulation, puis tester les calculs R13/R14.
+| 25 | 18/12/2026 (heure du commit à compléter) | 3 | Table de décision des annulations et clôture du niveau 2 | `5ce29b7` | Table des huit paliers saisonniers documentée | Commit préparatoire poussé sur niveau3. |
+| 26 | 18/12/2026 (heure du commit à compléter) | 3 | Calcul des pénalités d'annulation selon la saison (R13/R14) | `a311e46` | 24/24 tests CLI réussis | Sept cas officiels, seuils, arrivée passée, arrondis, entrées invalides. Branche niveau3 synchronisée avec origin/niveau3. |
+
+**Tâche actuelle :** tester l’annulation logique en base (17 contrôles préparés), puis vérifier la route POST /annuler/@id. Aucun résultat de ces nouveaux tests n'est encore déclaré.
 
 ## Autorelecture individuelle
 

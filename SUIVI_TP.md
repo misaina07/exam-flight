@@ -178,9 +178,9 @@ Autres vérifications :
 
 ## 5. Niveau 3 — Réservation sûre et annulation
 
-- [ ] N3.01 — Relire la table de décision proposée dans NOTES.md avant de coder et confirmer les seuils.
-- [ ] N3.02 — R13 : calculer la pénalité sur le net, le remboursement et le reste dû (code et tests préparés, à exécuter).
-- [ ] N3.03 — R14 : doubler les seuils si la nuit d'arrivée est en haute saison (code et tests préparés, à exécuter).
+- [x] N3.01 — Table de décision préparée et commitée avant le code (`5ce29b7`) ; seuils vérifiés par les tests R13/R14.
+- [x] N3.02 — R13 : calculer la pénalité sur le net, le remboursement et le reste dû (24/24 tests communs R13/R14 ; `a311e46`).
+- [x] N3.03 — R14 : doubler les seuils si la nuit d'arrivée est en haute saison (24/24 tests communs R13/R14 ; `a311e46`).
 - [ ] N3.04 — Ajouter POST /annuler/@id : refuser réservation inconnue, déjà annulée ou séjour terminé ; enregistrer le statut ANNULEE, la date, la pénalité et le remboursement ; afficher le reste dû.
 - [ ] N3.05 — R15 : implémenter BEGIN IMMEDIATE ; revalider les données, la disponibilité et le devis dans la même transaction que l'insertion ; enregistrer net, taxe, acompte versé.
 - [ ] N3.06 — Garantir COMMIT ou ROLLBACK dans tous les chemins après ouverture de transaction, même en cas d'exception. Passer la même connexion PDO aux fonctions concernées.
@@ -192,17 +192,17 @@ Autres vérifications :
 
 ### Tests d'annulation
 
-Repartir d'une base de démonstration propre pour chaque scénario, en préservant toute base utile. Suivre les réservations et dates exactes du sujet.
+Les sept cas financiers ci-dessous sont confirmés par les 24/24 tests de calcul (`a311e46`). Les essais sur données persistées restent à valider avec `tests/test-annulation-bdd.php` (17 contrôles préparés en mémoire), puis par HTTP sur une base isolée.
 
 | Cas | Jours avant | Pénalité | Remboursement | Reste dû | Observé / conforme ? |
 |---|---:|---:|---:|---:|---|
-| Rakoto hors haute saison | 14 | 0 | 137000 | 0 | |
-| Rakoto hors haute saison | 7 | 136800 | 200 | 0 | |
-| Rakoto hors haute saison | 5 | 319200 | 0 | 182200 | |
-| Vanille haute saison | 28 | 0 | 438000 | 0 | |
-| Vanille haute saison | 13 | 1020600 | 0 | 582600 | |
-| Vanille haute saison | 4 | 1020600 | 0 | 582600 | |
-| Vanille haute saison | 3 | 1458000 | 0 | 1020000 | |
+| Rakoto hors haute saison | 14 | 0 | 137000 | 0 | Calcul conforme ; BDD à vérifier |
+| Rakoto hors haute saison | 7 | 136800 | 200 | 0 | Calcul conforme ; BDD à vérifier |
+| Rakoto hors haute saison | 5 | 319200 | 0 | 182200 | Calcul conforme ; BDD à vérifier |
+| Vanille haute saison | 28 | 0 | 438000 | 0 | Calcul conforme ; BDD à vérifier |
+| Vanille haute saison | 13 | 1020600 | 0 | 582600 | Calcul conforme ; BDD à vérifier |
+| Vanille haute saison | 4 | 1020600 | 0 | 582600 | Calcul conforme ; BDD à vérifier |
+| Vanille haute saison | 3 | 1458000 | 0 | 1020000 | Calcul conforme ; BDD à vérifier |
 
 - [ ] Annuler deux fois : deuxième refus.
 - [ ] Annuler un ID inexistant : refus.
@@ -215,7 +215,8 @@ Repartir d'une base de démonstration propre pour chaque scénario, en préserva
 
 | Commit conseillé | Tâches | Hash réel |
 |---|---|---|
-| Calcul des pénalités d'annulation | N3.01–N3.03 | |
+| Table de décision des annulations | N3.01 | `5ce29b7` |
+| Calcul des pénalités d'annulation | N3.02–N3.03 | `a311e46` |
 | Gestion des annulations | N3.04 | |
 | Enregistrement sécurisé des réservations | N3.05–N3.07 | |
 | Ajout des tests de concurrence | N3.08 | |
@@ -251,8 +252,8 @@ Repartir d'une base de démonstration propre pour chaque scénario, en préserva
 | R10 | Remises non cumulables | N2.06 | `src/Remises.php` : `choisir()` | 19/19 tests PHP réussis | Testée en CLI |
 | R11 | Taxe | N2.07 | `src/TaxeSejour.php` : `calculer()` | 14/14 tests PHP réussis | Testée en CLI |
 | R12 | Acompte | N2.08 | `src/Acompte.php` : `calculer()` | 22/22 tests PHP réussis | Testée en CLI |
-| R13 | Pénalité | N3.02 | | | À faire |
-| R14 | Haute saison à l'annulation | N3.03 | | | À faire |
+| R13 | Pénalité | N3.02 | `src/Annulation.php` : `calculer()` | 24/24 tests communs R13/R14 | Calcul testé ; annulation en base à vérifier |
+| R14 | Haute saison à l'annulation | N3.03 | `src/Annulation.php` : `calculer()` et `Saison::estHaute()` | 24/24 tests communs R13/R14 | Calcul testé ; annulation en base à vérifier |
 | R15 | Transaction | N3.05–N3.08 | | | À faire |
 
 ## 8. Suivi documentaire

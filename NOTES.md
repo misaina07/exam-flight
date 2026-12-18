@@ -33,6 +33,8 @@ Les classes créées et leurs responsabilités sont documentées après leur mis
 | `src/Acompte.php` | R12 : 30 % du net arrondis au millier supérieur, plafonnés au net, net entier dans moins de 7 jours ; 22/22 tests réussis (`8de6153`). |
 | `src/Devis.php` | Coordonne les règles R1 à R12 sur une connexion fournie ; produit les erreurs, les lignes, le détail et les montants bruts réutilisables ; intégration vérifiée : 16/16 en mémoire et 16/16 par HTTP (`e1ace44`). |
 
+| `src/Annulation.php` | R13/R14 : calcul pur des jours avant arrivée, taux, pénalité, remboursement et reste dû ; 24/24 tests PHP réussis (`a311e46`). |
+
 La route `POST /devis` est implémentée dans `public/index.php` : conserver les saisies brutes, appeler les validations, puis la disponibilité uniquement si les validations réussissent. Elle ne modifie aucune réservation et ne propose pas le bouton de réservation. Son exécution HTTP au niveau 1 a été vérifiée par l’étudiant : 22/22 contrôles réussis (commit `d4d983d`). Au niveau 2, la route délègue désormais le devis complet à Devis::calculer ; ses nouveaux tests ont obtenu 16/16 en mémoire et 16/16 HTTP ; les 22/22 tests HTTP du niveau 1 ont aussi été réexécutés avec succès.
 
 ## Choix concernant la base SQLite
@@ -138,7 +140,13 @@ Calculs en ariary entiers :
 - remboursement = max(0, versé − pénalité) ;
 - reste dû = max(0, pénalité − versé).
 
-Cas limites à tester : seuils 14/13, 7/6, 2/1, 28/27, 14/13 haute saison, 4/3, arrivée dépassée et arrondis.
+La table de décision a été commitée avant le code (`5ce29b7`). Les 24/24 tests de `tests/test-annulation-calcul.php` ont réussi (`a311e46`), dont les sept cas officiels, les seuils 14/13, 7/6, 2/1, 28/27, 14/13 haute saison, 4/3, l'arrivée dépassée et les arrondis.
+
+## Annulation logique — intégration préparée
+
+`GestionAnnulation::annuler()` utilise la connexion fournie, ouvre une transaction SQLite `BEGIN IMMEDIATE`, lit la réservation, refuse un identifiant inconnu, un statut déjà annulé ou un jour égal/postérieur au départ. La méthode réutilise `Annulation::calculer()` sur les montants historiques. Un UPDATE paramétré modifie uniquement statut, penalite, remboursement et annulee_le. COMMIT en cas de succès, ROLLBACK en cas de refus ou d'exception. Les montants net, taxe et versé ne sont pas modifiés ; le reste dû est calculé, non stocké. La route POST /annuler/@id affiche les trois montants et conserve le jour simulé. Aucun changement de schéma nécessaire.
+
+`tests/test-annulation-bdd.php` prépare 17 contrôles sur bases en mémoire ; exécution PHP et validation HTTP encore à effectuer. La réservation haute saison du test est une fixture, pas une réservation créée par la future route /reserver.
 
 ## Réponses aux questions
 
@@ -146,8 +154,8 @@ Cas limites à tester : seuils 14/13, 7/6, 2/1, 28/27, 14/13 haute saison, 4/3, 
 2. Le jour du départ n'est pas une nuit réservée. Par exemple, un client quitte le bungalow le 14 janvier au matin, le personnel le prépare, puis un autre client arrive l'après-midi. Les deux séjours n'ont aucune nuit en commun.
 3. Dans C, le client est éligible à la fidélité de 8 %, mais la remise durée de 10 % est plus avantageuse. R10 interdit de cumuler : on choisit la plus forte. Dans E, au moins une nuit est en haute saison : R9 interdit la fidélité dès le départ, même si le client possède assez de séjours terminés. Il n'y a donc pas de taux fidélité à comparer.
 4. Dans F, la taxe est limitée aux sept premières nuits et concerne deux adultes : 2 000 × 2 × 7 = 28 000 Ar. Les sept autres nuits ne sont pas taxées. Les enfants ne sont pas imposés et la remise ne diminue pas la taxe.
-5. à compléter
-6. à compléter
+5. Le 14 juillet est en moyenne saison et 13 jours correspondent au palier de 30 %. Le 15 juillet est en haute saison : les seuils doublent, donc 13 jours correspondent au palier de 70 %. Seule la nuit d'arrivée compte. Les deux cas ont réussi dans les tests R13/R14.
+6. Supprimer physiquement la ligne ferait perdre l'historique de la réservation (dates, identité du client) et les informations financières (net, somme versée, pénalité et remboursement). L'annulation logique préserve ces informations tout en libérant le bungalow puisque seules les réservations CONFIRMEE bloquent la disponibilité.
 7. à compléter
 
 ## Question bonus
