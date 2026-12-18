@@ -29,8 +29,10 @@ Les heures indiquées comme « commit » proviennent de l’historique Git (+03:
 | 13 | 18/12/2026 (heure du commit à compléter) | 2 | Contrôle des séjours minimaux (R7) | `bd6a60f` | 23/23 tests CLI réussis | Minimum le plus strict selon toutes les nuits, départ exclu, fêtes et haute saison. |
 | 14 | 18/12/2026 (heure du commit à compléter) | 2 | Documentation des séjours minimaux | `2305b59` | Commit poussé sur niveau2 | Documentation R7 actualisée. |
 | 15 | 18/12/2026 (heure du commit à compléter) | 2 | Calcul des remises de longue durée (R8) | `c4aa1b8` | 12/12 tests CLI réussis | Taux 0/10/15 %, seuils à 7 et 14 nuits, entrées invalides refusées. |
+| 16 | 18/12/2026 (heure du commit à compléter) | 2 | Documentation des remises de longue durée | `12a60c7` | Commit poussé sur niveau2 | Documentation R8 actualisée. |
+| 17 | 18/12/2026 (heure du commit à compléter) | 2 | Gestion de la fidélité client (R9) | `24e1904` | 22/22 tests CLI réussis | Historique CONFIRMEE et départ <= jour simulé, normalisation email, taux 0/5/8 % et exclusion en haute saison. |
 
-**Tâche actuelle :** R9 — fidélité et requête SQLite ; 22 tests préparés, exécution PHP et commit en attente.
+**Tâche actuelle :** R10 — choix de remise et calcul du net ; 19 tests préparés, exécution PHP et commit en attente.
 
 ## Autorelecture individuelle
 

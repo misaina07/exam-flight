@@ -27,8 +27,8 @@ Les classes créées et leurs responsabilités sont documentées après leur mis
 | `src/Saison.php` | R5 : `coefficient()` retourne 100, 120 ou 150 pour la nuit donnée ; `estHaute()` facilite les règles ultérieures. Tests R5 : 28/28 réussis (`89f391b`). |
 | `src/Tarification.php` | R6 : `prixNuit()` applique les coefficients de saison et du vendredi/samedi, puis un arrondi entier unique. 20/20 tests PHP réussis (`1e3705f`). |
 | `src/SejourMinimal.php` | R7 : minimum de 1, 3 ou 5 nuits selon les nuits occupées, avec priorité aux fêtes du 24 décembre au 1er janvier. 23/23 tests PHP réussis (`bd6a60f`). |
-| `src/Remises.php` | R8 : `tauxLongueDuree()` choisit le taux entier 0, 10 ou 15 sans cumul des paliers. 12/12 tests PHP réussis (`c4aa1b8`). |
-| `src/Fidelite.php` | R9 : compte les séjours CONFIRMEE dont le départ est au plus tard le jour simulé, via une requête paramétrée et un courriel normalisé ; aucun taux fidélité en haute saison. Code et tests préparés, exécution PHP en attente. |
+| `src/Remises.php` | R8 : `tauxLongueDuree()` choisit le taux entier 0, 10 ou 15 sans cumul des paliers. 12/12 tests PHP réussis (`c4aa1b8`). R10 : `choisir()` sélectionne le taux le plus élevé, priorité longue durée en cas d’égalité, calcule la remise et le net en entiers ; tests préparés, exécution en attente. |
+| `src/Fidelite.php` | R9 : compte les séjours CONFIRMEE dont le départ est au plus tard le jour simulé, via une requête paramétrée et un courriel normalisé ; aucun taux fidélité en haute saison. 22/22 tests PHP réussis (`24e1904`). |
 
 La route `POST /devis` est implémentée dans `public/index.php` : conserver les saisies brutes, appeler les validations, puis la disponibilité uniquement si les validations réussissent. Elle ne modifie aucune réservation et ne propose pas le bouton de réservation. Son exécution HTTP a été vérifiée par l’étudiant : 22/22 contrôles réussis (commit `d4d983d`), dont les 15 jeux d’essai officiels, la conservation des saisies et l’absence de modification des réservations.
 
@@ -83,6 +83,11 @@ Résultats transmis par l’étudiant : `php tests/test-validation.php` (24/24, 
 | 43 | R8 | 6 puis 7 nuits | 0 % puis 10 % | test-remise-duree.php |
 | 44 | R8 | 13 puis 14 nuits | 10 % puis 15 % (sans cumul) | test-remise-duree.php |
 | 45 | R8 | Durée nulle ou négative | Taux non calculé, exception contrôlée | test-remise-duree.php |
+| 46 | R9 | Séjour se terminant exactement le jour simulé | Comptabilisé comme terminé | test-fidelite.php |
+| 47 | R9 | Séjours futurs et annulés | Exclus du comptage | test-fidelite.php |
+| 48 | R9 | Adresse email en casse différente et entourée d’espaces | Même client | test-fidelite.php |
+| 49 | R9 | Séjour comportant une nuit haute saison | Remise fidélité inapplicable, même pour client fidèle | test-fidelite.php |
+| 50 | R9 | Jour du départ en haute saison mais aucune nuit haute | Remise fidélité autorisée | test-fidelite.php |
 
 ## Tableau des chevauchements (niveau 1)
 
