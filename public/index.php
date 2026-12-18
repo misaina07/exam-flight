@@ -5,8 +5,7 @@ declare(strict_types=1);
 require __DIR__ . '/../vendor/autoload.php';
 
 use Bungalows\Base;
-use Bungalows\Validation;
-use Bungalows\Disponibilite;
+use Bungalows\Devis;
 
 Flight::set('flight.views.path', __DIR__ . '/../app/views');
 
@@ -76,35 +75,13 @@ Flight::route('POST /devis', function (): void {
     $saisie = demande();
     $jour = jourDuFormulaire();
 
-    $erreurs = (new Validation())->validerDemande(
-        $db,
-        $saisie['id_bungalow'],
-        $saisie['arrivee'],
-        $saisie['depart'],
-        $jour,
-        $saisie['adultes'],
-        $saisie['enfants']
-    );
-
-    if ($erreurs === [] && !(new Disponibilite())->estDisponible(
-        $db,
-        $saisie['id_bungalow'],
-        $saisie['arrivee'],
-        $saisie['depart']
-    )) {
-        $erreurs[] = 'Le bungalow est occupé ou fermé pour les dates demandées.';
-    }
+    $resultat = Devis::calculer($db, $saisie, $jour);
 
     page([
         'jour' => $jour,
         'saisie' => $saisie,
-        'resultat' => [
-            'erreurs' => $erreurs,
-            'lignes' => [],
-            'detail' => [],
-            'reservable' => false,
-        ],
-        'message' => $erreurs === []
+        'resultat' => $resultat,
+        'message' => $resultat['erreurs'] === []
             ? ['type' => 'ok', 'texte' => 'Demande acceptable']
             : ['type' => 'erreur', 'texte' => 'Demande refusée'],
     ], $db);
