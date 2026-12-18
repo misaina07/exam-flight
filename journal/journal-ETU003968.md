@@ -25,8 +25,10 @@ Les heures indiquées comme « commit » proviennent de l’historique Git (+03:
 | 9 | 18/12/2026 (heure du commit à compléter) | 2 | Calcul des tarifs saisonniers (R5) | `89f391b` | 28/28 tests CLI réussis | Bornes incluses, changement d’année, année bissextile et dates invalides. Branche niveau2, push confirmé. |
 | 10 | 18/12/2026 (heure du commit à compléter) | 2 | Documentation des tarifs saisonniers | `10c085d` | Commit poussé sur niveau2 | Documentation R5 et suivi. |
 | 11 | 18/12/2026 (heure du commit à compléter) | 2 | Gestion des majorations du weekend (R6) | `1e3705f` | 20/20 tests R6 réussis ; 28/28 R5 réexécutés | Coefficients multiplicatifs, vendredi et samedi, arrondi unique entier. |
+| 12 | 18/12/2026 (heure du commit à compléter) | 2 | Documentation des majorations du weekend | `3b169ec` | Commit poussé sur niveau2 | Documentation R6 et suivi. |
+| 13 | 18/12/2026 (heure du commit à compléter) | 2 | Contrôle des séjours minimaux (R7) | `bd6a60f` | 23/23 tests CLI réussis | Minimum le plus strict selon toutes les nuits, départ exclu, fêtes et haute saison. |
 
-**Tâche actuelle :** R7 — code et 23 tests préparés ; exécuter, vérifier, commiter, puis relever le hash.
+**Tâche actuelle :** R8 — taux de remise de longue durée, 12 tests préparés ; exécution et hash du commit à renseigner.
 
 ## Autorelecture individuelle
 

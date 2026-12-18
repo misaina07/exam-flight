@@ -26,7 +26,8 @@ Les classes créées et leurs responsabilités sont documentées après leur mis
 | `src/Base.php` | Connexion PDO SQLite fournie par le kit. |
 | `src/Saison.php` | R5 : `coefficient()` retourne 100, 120 ou 150 pour la nuit donnée ; `estHaute()` facilite les règles ultérieures. Tests R5 : 28/28 réussis (`89f391b`). |
 | `src/Tarification.php` | R6 : `prixNuit()` applique les coefficients de saison et du vendredi/samedi, puis un arrondi entier unique. 20/20 tests PHP réussis (`1e3705f`). |
-| `src/SejourMinimal.php` | R7 : minimum de 1, 3 ou 5 nuits selon les nuits occupées, avec priorité aux fêtes du 24 décembre au 1er janvier. Code préparé, tests PHP à exécuter. |
+| `src/SejourMinimal.php` | R7 : minimum de 1, 3 ou 5 nuits selon les nuits occupées, avec priorité aux fêtes du 24 décembre au 1er janvier. 23/23 tests PHP réussis (`bd6a60f`). |
+| `src/Remises.php` | R8 : `tauxLongueDuree()` choisit le taux entier 0, 10 ou 15 sans cumul des paliers. Code préparé ; tests à exécuter. |
 
 La route `POST /devis` est implémentée dans `public/index.php` : conserver les saisies brutes, appeler les validations, puis la disponibilité uniquement si les validations réussissent. Elle ne modifie aucune réservation et ne propose pas le bouton de réservation. Son exécution HTTP a été vérifiée par l’étudiant : 22/22 contrôles réussis (commit `d4d983d`), dont les 15 jeux d’essai officiels, la conservation des saisies et l’absence de modification des réservations.
 
@@ -73,6 +74,11 @@ Résultats transmis par l’étudiant : `php tests/test-validation.php` (24/24, 
 | 35 | R6 | Vendredi en haute saison | 180 000 × 150 % × 120 % = 324 000 Ar | test-tarification.php, exemple du sujet |
 | 36 | R6 | Demi-ariary : 7,5 Ar | Arrondi à 8 Ar | test-tarification.php |
 | 37 | R6 | Saison moyenne + week-end, petit montant | Une seule opération d'arrondi sur le produit ; 2 × 120 % × 120 % = 3 Ar | test-tarification.php |
+| 38 | R7 | Départ le premier jour de haute saison | La date du départ n’est pas une nuit ; le minimum reste 1 si les nuits sont en moyenne saison | test-sejour-minimal.php |
+| 39 | R7 | Passage de moyenne à haute saison | Minimum 3 nuits dès une nuit haute ; séjour de 2 nuits refusé | test-sejour-minimal.php |
+| 40 | R7 | Départ le 24 décembre | Pas de nuit de fête si le 24 est la date du départ ; minimum 3 si séjour en haute saison | test-sejour-minimal.php |
+| 41 | R7 | Une nuit le 24 décembre ou le 1er janvier | Minimum 5 nuits, prioritaire sur le minimum haute saison | test-sejour-minimal.php |
+| 42 | R7 | Séjour de 6 nuits traversant le nouvel an | Accepté au regard de R7, minimum 5 nuits | test-sejour-minimal.php |
 
 ## Tableau des chevauchements (niveau 1)
 
