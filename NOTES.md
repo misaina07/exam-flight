@@ -34,14 +34,15 @@ Les classes créées et leurs responsabilités sont documentées après leur mis
 | `src/Devis.php` | Coordonne les règles R1 à R12 sur une connexion fournie ; produit les erreurs, les lignes, le détail et les montants bruts réutilisables ; intégration vérifiée : 16/16 en mémoire et 16/16 par HTTP (`e1ace44`). |
 
 | `src/Annulation.php` | R13/R14 : calcul pur des jours avant arrivée, taux, pénalité, remboursement et reste dû ; 24/24 tests PHP réussis (`a311e46`). |
+| `src/GestionAnnulation.php` | Annulation logique transactionnelle, refus et conservation des montants. 17/17 tests en mémoire (`6d03b75`), route HTTP à vérifier. |
 
-La route `POST /devis` est implémentée dans `public/index.php` : conserver les saisies brutes, appeler les validations, puis la disponibilité uniquement si les validations réussissent. Elle ne modifie aucune réservation et ne propose pas le bouton de réservation. Son exécution HTTP au niveau 1 a été vérifiée par l’étudiant : 22/22 contrôles réussis (commit `d4d983d`). Au niveau 2, la route délègue désormais le devis complet à Devis::calculer ; ses nouveaux tests ont obtenu 16/16 en mémoire et 16/16 HTTP ; les 22/22 tests HTTP du niveau 1 ont aussi été réexécutés avec succès.
+La route `POST /devis` est implémentée dans `public/index.php` : conserver les saisies brutes, appeler les validations, puis la disponibilité uniquement si les validations réussissent. Elle ne modifie aucune réservation et ne proposait pas le bouton de réservation au niveau 1. Au niveau 3, seuls les devis acceptés proposent ce bouton ; calculer un devis ne modifie toujours aucune réservation. Son exécution HTTP au niveau 1 a été vérifiée par l’étudiant : 22/22 contrôles réussis (commit `d4d983d`). Au niveau 2, la route délègue désormais le devis complet à Devis::calculer ; ses nouveaux tests ont obtenu 16/16 en mémoire et 16/16 HTTP ; les 22/22 tests HTTP du niveau 1 ont aussi été réexécutés avec succès.
 
 ## Choix concernant la base SQLite
 
 Le schéma fourni contient déjà les bungalows, fermetures et réservations ainsi que les colonnes nécessaires au calcul des devis et aux futures annulations. Les niveaux 1 et 2 ne nécessitent donc pas de modification de `schema.sql` ni de `seed.sql`. La disponibilité et la fidélité utilisent les requêtes SQL paramétrées de leurs classes respectives. Les tests de devis en mémoire et par HTTP confirment l’absence de modification des réservations.
 
-Au niveau 3, le contrôle transactionnel devra être vérifié avant tout ajout de protection supplémentaire. Un déclencheur SQL séparé est prévu par le bonus B ; il sera testé après la preuve de concurrence pour ne pas masquer le défaut sans verrou. Un ajout d’index ne sera envisagé que si un besoin de performance est constaté.
+Au niveau 3, le contrôle transactionnel devra être vérifié avant tout ajout de protection supplémentaire. Le déclencheur SQL du bonus B est séparé du schéma initial. Il est installé sur la base applicative ; la preuve de concurrence utilise une base temporaire sans ce déclencheur pour ne pas masquer le défaut sans verrou. Un ajout d’index ne sera envisagé que si un besoin de performance est constaté.
 
 ## Cas limites repérés (au moins 5)
 
@@ -133,7 +134,7 @@ Conception préalable des règles R13 et R14 : le nombre de jours est la différ
 | 2 à 6 jours | 4 à 13 jours | 70 % |
 | 1 jour, jour même ou arrivée passée | 0 à 3 jours ou arrivée passée | 100 % |
 
-Les seuils en haute saison sont doublés. Une annulation le jour du départ ou après le départ sera refusée par la méthode d'annulation en base (notamment pour un séjour terminé).
+Les seuils en haute saison sont doublés. Une annulation le jour du départ ou après le départ est refusée par la méthode d'annulation en base.
 
 Calculs en ariary entiers :
 - pénalité = net × taux / 100, arrondi au plus proche, 0,5 vers le haut ;
@@ -142,11 +143,11 @@ Calculs en ariary entiers :
 
 La table de décision a été commitée avant le code (`5ce29b7`). Les 24/24 tests de `tests/test-annulation-calcul.php` ont réussi (`a311e46`), dont les sept cas officiels, les seuils 14/13, 7/6, 2/1, 28/27, 14/13 haute saison, 4/3, l'arrivée dépassée et les arrondis.
 
-## Annulation logique — intégration préparée
+## Annulation logique — intégration en base validée
 
 `GestionAnnulation::annuler()` utilise la connexion fournie, ouvre une transaction SQLite `BEGIN IMMEDIATE`, lit la réservation, refuse un identifiant inconnu, un statut déjà annulé ou un jour égal/postérieur au départ. La méthode réutilise `Annulation::calculer()` sur les montants historiques. Un UPDATE paramétré modifie uniquement statut, penalite, remboursement et annulee_le. COMMIT en cas de succès, ROLLBACK en cas de refus ou d'exception. Les montants net, taxe et versé ne sont pas modifiés ; le reste dû est calculé, non stocké. La route POST /annuler/@id affiche les trois montants et conserve le jour simulé. Aucun changement de schéma nécessaire.
 
-`tests/test-annulation-bdd.php` prépare 17 contrôles sur bases en mémoire ; exécution PHP et validation HTTP encore à effectuer. La réservation haute saison du test est une fixture, pas une réservation créée par la future route /reserver.
+`tests/test-annulation-bdd.php` : **17/17 tests réussis**, commit `6d03b75`. Les sept cas officiels, les refus (inconnue, déjà annulée, date invalide, séjour terminé), la disponibilité après annulation, l'exclusion de la fidélité et le rollback après exception ont été confirmés. La réservation haute saison est une fixture dans ce script. La validation HTTP reste à effectuer dans le test final.
 
 ## Réponses aux questions
 
@@ -156,11 +157,38 @@ La table de décision a été commitée avant le code (`5ce29b7`). Les 24/24 tes
 4. Dans F, la taxe est limitée aux sept premières nuits et concerne deux adultes : 2 000 × 2 × 7 = 28 000 Ar. Les sept autres nuits ne sont pas taxées. Les enfants ne sont pas imposés et la remise ne diminue pas la taxe.
 5. Le 14 juillet est en moyenne saison et 13 jours correspondent au palier de 30 %. Le 15 juillet est en haute saison : les seuils doublent, donc 13 jours correspondent au palier de 70 %. Seule la nuit d'arrivée compte. Les deux cas ont réussi dans les tests R13/R14.
 6. Supprimer physiquement la ligne ferait perdre l'historique de la réservation (dates, identité du client) et les informations financières (net, somme versée, pénalité et remboursement). L'annulation logique préserve ces informations tout en libérant le bungalow puisque seules les réservations CONFIRMEE bloquent la disponibilité.
-7. à compléter
+7. Sans verrou, A vérifie : libre ; B vérifie : libre ; A insère ; B insère sur la base de sa vérification périmée. Avec BEGIN IMMEDIATE, A prend le verrou d'écriture avant de vérifier, B ne peut pas commencer une transaction d'écriture pendant celle de A. Après COMMIT de A, B doit recommencer et recontrôler la disponibilité : le séjour est désormais occupé. La vérification expérimentale est préparée dans concurrence.php ; résultat réel à reporter après exécution.
+
+## Réservation sûre (R15) — implémentation préparée
+
+`Reservation::enregistrer()` exécute BEGIN IMMEDIATE avant toute lecture métier. Sur cette même connexion, Devis recalcule R1–R12, puis le service insère le net, la taxe et l'acompte recalculés (jamais les montants du formulaire). Une erreur métier, une exception SQL ou un conflit entraîne un rollback si la transaction a été ouverte. Un verrou détenu par une autre connexion entraîne un refus explicite. Le nom et le courriel valide sont exigés à l'enregistrement ; le calcul du devis reste possible indépendamment. La route POST /reserver reste courte et la page propose le bouton uniquement après un devis accepté.
+
+`concurrence.php` prépare deux connexions SQLite au même fichier temporaire sans déclencheur de protection. Il reproduit le défaut sans verrou, puis appelle la méthode concurrente exactement durant l'insertion de la première (déclencheur TEMP de synchronisation, sans protection). Enfin, il vérifie que la deuxième demande recalculée après COMMIT est refusée car le bungalow est occupé. Résultats PHP à consigner après exécution.
+
+## Bonus A — Prochaine arrivée libre
+
+`ProchaineDisponibilite::chercher()` valide les paramètres (1 à 366 nuits, bungalow connu, date réelle), puis examine les arrivées successives à partir du début demandé jusqu'à son anniversaire exclu. Une arrivée peut être proposée lorsque toutes les nuits sont disponibles ; le séjour peut se terminer après l'horizon, puisque celui-ci concerne les dates d'arrivée. Réutilisation de R2 : fermetures et réservations confirmées bloquent, les annulées ne bloquent pas. Les autres règles, notamment la limite de 30 nuits et le séjour minimal, sont vérifiées séparément lors du devis/réservation. Une section de la page présente le résultat ou « aucune dans un an ». Aucun changement des réservations.
+
+## Bonus B — déclencheur SQLite
+
+Le fichier `bonus-declencheur.sql` contient un BEFORE INSERT conditionné à NEW.statut = CONFIRMEE et à l'existence d'une réservation confirmée du même bungalow avec chevauchement strict des deux bornes. RAISE(ABORT, 'CHEVAUCHEMENT') rejette l'insertion. Les périodes adjacentes sont acceptées. Base::ouvrir installe ce déclencheur dans la base applicative ; Base::enMemoire n'en charge aucun par défaut. Le script de concurrence ne charge pas le déclencheur bonus. Le test bonus vérifie deux INSERT directs puis les exceptions de la règle.
 
 ## Question bonus
 
-À compléter uniquement si le bonus est réalisé.
+Non. Le déclencheur protège l'insertion de réservations confirmées chevauchantes, même en dehors de PHP, mais ne recalcule ni les prix, ni la fidélité, ni la capacité, ni le séjour minimal, ni les fermetures. BEGIN IMMEDIATE rend atomiques les vérifications et l'insertion de la réservation. Le déclencheur constitue une seconde protection, non un remplacement de la transaction. Il est limité aux INSERT conformément au sujet ; une future fonctionnalité modifiant les dates d'une réservation confirmée nécessiterait une protection UPDATE adaptée.
+
+## Plan de vérification final (résultats à renseigner)
+
+| Contrôle | Attendu | Observé |
+|---|---:|---|
+| Calcul R13/R14 | 24/24 | 24/24 (`a311e46`) |
+| Annulation BDD | 17/17 | 17/17 (`6d03b75`) |
+| Réservation | 11/11 | À vérifier |
+| Concurrence | 3/3 | À vérifier |
+| Bonus A et B | 16/16 | À vérifier |
+| HTTP niveau 3 | 12/12 | À vérifier |
+| Devis niveau 2, mémoire et HTTP | 16/16 chacun | Non-régression niveau 3 à exécuter |
+| HTTP niveau 1 | 22/22 | Non-régression niveau 3 à exécuter |
 
 ## Bogue le plus instructif
 

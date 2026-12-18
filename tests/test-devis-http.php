@@ -85,7 +85,7 @@ foreach ($cas as $nom => $casTest) {
     }
     $conforme = $erreurs === $attendu
         && str_contains($html, $messageAttendu)
-        && !str_contains($html, 'action="/reserver"')
+        && (str_contains($html, 'action="/reserver"') === ($attendu === []))
         && !preg_match('~(?:Fatal error|Warning|Parse error):~i', $html)
         && $saisiePreservee;
     echo ($conforme ? 'OK - ' : 'ECHEC - ') . $nom . PHP_EOL;

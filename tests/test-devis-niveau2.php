@@ -85,7 +85,7 @@ foreach ($cas as $nom => [$id,$a,$d,$email,$adultes,$enfants,$jour,$nuits,$st,$t
     ];
     if ($http) {
         $html = postDevis($saisie, $jour);
-        $ok = $html !== null && erreursHtml($html) === [] && str_contains($html,'Demande acceptable') && !str_contains($html,'action="/reserver"');
+        $ok = $html !== null && erreursHtml($html) === [] && str_contains($html,'Demande acceptable') && str_contains($html,'action="/reserver"');
         if ($ok) {
             $affichees = lignesHtml($html);
             $ar = static fn ($v) => is_int($v) ? number_format($v,0,',',' ') . ' Ar' : $v;
@@ -106,7 +106,7 @@ foreach ($cas as $nom => [$id,$a,$d,$email,$adultes,$enfants,$jour,$nuits,$st,$t
         }
     } else {
         $r = Devis::calculer($db,$saisie,$jour);
-        $ok = $r['erreurs'] === [] && $r['calcul'] === $attendu && $r['lignes'] === $lignes && $r['reservable'] === false
+        $ok = $r['erreurs'] === [] && $r['calcul'] === $attendu && $r['lignes'] === $lignes && $r['reservable'] === true
             && array_column($r['detail'],0) === Dates::nuits($a,$d)
             && array_sum(array_column($r['detail'],1)) === $st;
         if ($nom === 'A') {

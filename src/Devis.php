@@ -85,7 +85,7 @@ final class Devis
             ['Acompte (en ligne)', $acompte],
         ];
 
-        // L'enregistrement n'est pas encore disponible au niveau 2.
+        $resultat['reservable'] = true;
         return $resultat;
     }
 }

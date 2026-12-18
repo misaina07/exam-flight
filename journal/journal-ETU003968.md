@@ -42,7 +42,18 @@ Les heures indiquées comme « commit » proviennent de l’historique Git (+03:
 | 25 | 18/12/2026 (heure du commit à compléter) | 3 | Table de décision des annulations et clôture du niveau 2 | `5ce29b7` | Table des huit paliers saisonniers documentée | Commit préparatoire poussé sur niveau3. |
 | 26 | 18/12/2026 (heure du commit à compléter) | 3 | Calcul des pénalités d'annulation selon la saison (R13/R14) | `a311e46` | 24/24 tests CLI réussis | Sept cas officiels, seuils, arrivée passée, arrondis, entrées invalides. Branche niveau3 synchronisée avec origin/niveau3. |
 
-**Tâche actuelle :** tester l’annulation logique en base (17 contrôles préparés), puis vérifier la route POST /annuler/@id. Aucun résultat de ces nouveaux tests n'est encore déclaré.
+| 27 | 18/12/2026 (heure du commit à compléter) | 3 | Documentation des pénalités d'annulation | `210b718` | Commit poussé sur niveau3 | Actualisation des notes, du suivi et du journal. |
+| 28 | 18/12/2026 (heure du commit à compléter) | 3 | Gestion des annulations en base de données | `6d03b75` | 17/17 tests BDD réussis ; 24/24 R13/R14 réexécutés | Cas officiels conformes, refus et rollback vérifiés, disponibilité libérée, historique conservé. Commit poussé ; arbre de travail propre. |
+
+**Tâche actuelle :** tester et committer la réservation sécurisée, la concurrence et les bonus. Les lignes suivantes sont un aide-mémoire, et non des travaux déclarés vérifiés. Compléter après exécution et commits réels.
+
+| Tâche restante | Date/heure réelle | Hash réel | Résultat réel |
+|---|---|---|---|
+| Réservation sécurisée (R15), routes, tests | À renseigner | À renseigner | À renseigner |
+| Preuve de concurrence sans puis avec verrou | À renseigner | À renseigner | À renseigner |
+| Bonus A : prochaine arrivée libre | À renseigner | À renseigner | À renseigner |
+| Bonus B : trigger SQL | À renseigner | À renseigner | À renseigner |
+| Intégration finale, non-régression, documentation et tag | À renseigner | À renseigner | À renseigner |
 
 ## Autorelecture individuelle
 
