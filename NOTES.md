@@ -1,6 +1,6 @@
 # Notes du TP — Bungalows de Nosy Be
 
-**Étudiant :** à compléter  
+**Étudiant :** MISAINA NY AVO Manankasina Aspiera  
 **Numéro étudiant :** ETU003968  
 **Mode de travail :** individuel (parties A et B)
 
@@ -20,11 +20,16 @@ Les classes créées et leurs responsabilités sont documentées après leur mis
 
 | Classe | Rôle |
 |---|---|
-| `src/Validation.php` | Concerne la validation des dates de séjour selon R1 via `Validation::validerDates()` ; la classe est préparée pour accueillir ultérieurement les méthodes liées à R3 et R4, sans les implémenter actuellement |
+| `src/Validation.php` | Valide les dates via `validerDates()` (R1), puis le bungalow, la durée, les participants et la capacité via `validerDemande()` (R3/R4 et bungalow inexistant). |
+| `src/Disponibilite.php` | `estDisponible()` compte les conflits de réservations confirmées et les fermetures dans une seule requête SQL paramétrée (R2). L'identifiant facultatif exclut uniquement la réservation désignée. |
+| `src/Dates.php` | Outils de dates et de calcul du nombre de nuits fournis par le kit. |
+| `src/Base.php` | Connexion PDO SQLite fournie par le kit. |
+
+La route `POST /devis` est implémentée dans `public/index.php` : conserver les saisies brutes, appeler les validations, puis la disponibilité uniquement si les validations réussissent. Elle ne modifie aucune réservation et ne propose pas le bouton de réservation. Son exécution HTTP a été vérifiée par l’étudiant : 22/22 contrôles réussis (commit `d4d983d`), dont les 15 jeux d’essai officiels, la conservation des saisies et l’absence de modification des réservations.
 
 ## Cas limites repérés (au moins 5)
 
-Ces cas ont été vérifiés par `tests/test-validation.php` avec 10/10 tests réussis.
+Résultats transmis par l’étudiant : `php tests/test-validation.php` (24/24, dont 10 pour R1) et `php tests/test-disponibilite.php` (16/16). Les essais HTTP ont ensuite obtenu 22/22 contrôles réussis ; total de 62/62 (24 + 16 + 22, les dix tests R1 étant déjà inclus dans les 24).
 
 | N° | Exigence | Cas limite | Décision prise | Comment vérifié |
 |---|---|---|---|---|
@@ -38,6 +43,35 @@ Ces cas ont été vérifiés par `tests/test-validation.php` avec 10/10 tests r�
 | 8 | R1 | Format de date incorrect | Date invalide au format AAAA-MM-JJ | Script CLI, test « Format incorrect » |
 | 9 | R1 | Date d'arrivée vide | Date invalide au format AAAA-MM-JJ | Script CLI, test « Date vide » |
 | 10 | R1 | Date simulée invalide | Date du jour simulée refusée proprement | Script CLI, test « Date du jour simulée invalide » |
+| 11 | R3 | Ylang : 2 adultes et 1 enfant | Refus : 3 places pour 2 | Test CLI de validation |
+| 12 | R3 | Vanille : 2 adultes et 4 enfants | Accepté : 4 places | Test CLI de validation |
+| 13 | R3 | Vanille : 2 adultes et 5 enfants | Refus : 5 places pour 4 | Test CLI de validation |
+| 14 | R4 | Aucun adulte | Refus | Test CLI de validation |
+| 15 | R4 | 30 nuits puis 31 nuits | Accepté puis refusé | Tests CLI de validation |
+| 16 | R3/R4 | Participants négatifs ou non entiers | Refus, sans troncature | Tests CLI de validation |
+| 17 | Validation | Bungalow inexistant | Refus explicite | Test CLI de validation |
+| 18 | R1/R3/R4 | Date invalide et autres erreurs | Seule l’erreur de date est retournée | Test CLI de validation |
+| 19 | R3/R4 | Durée, absence d'adulte et capacité invalides | Trois refus cumulés | Test CLI de validation |
+| 20 | R2 | Deux périodes adjacentes | Disponibilité maintenue | Test CLI de disponibilité |
+| 21 | R2 | Même période, chevauchement ou inclusion | Conflit détecté | Tests CLI de disponibilité |
+| 22 | R2 | Fermeture de Vanille et ses bornes | Occupée pendant les travaux, disponible aux bornes autorisées | Tests CLI de disponibilité |
+| 23 | R2 | Réservation annulée | N'est plus bloquante | Test CLI de disponibilité |
+| 24 | R2 | ID de réservation ignoré | N'ignore ni un autre conflit ni les fermetures | Tests CLI de disponibilité |
+| 25 | R2 | Réservation d'un autre bungalow | Ne bloque pas le bungalow demandé | Test CLI de disponibilité |
+| 26 | R1/R3/R4 | Saisie HTTP non entière ou date impossible | Refus sans troncature, erreur de date prioritaire | test-devis-http.php, cas 05 et 18–21 |
+| 27 | R1–R4 | Saisie valide ou refusée après POST /devis | Champs réaffichés, bouton de réservation absent | test-devis-http.php, 21 requêtes HTTP |
+| 28 | Niveau 1 | Réservations présentes avant et après les essais | Réservations inchangées | test-devis-http.php, dernier contrôle |
+
+## Tableau des chevauchements (niveau 1)
+
+Tableau proposé à relire par l’étudiant :
+
+| Période 1 | Période 2 | Chevauchement ? |
+|---|---|---|
+| 10 → 14 janvier | 14 → 16 janvier | Non |
+| 10 → 14 janvier | 13 → 15 janvier | Oui |
+| 10 → 20 janvier | 12 → 13 janvier | Oui |
+| 10 → 12 janvier | 10 → 12 janvier | Oui |
 
 ## Table de décision de l'annulation
 
@@ -49,8 +83,8 @@ Ces cas ont été vérifiés par `tests/test-validation.php` avec 10/10 tests r�
 
 ## Réponses aux questions
 
-1. à compléter
-2. à compléter
+1. Deux périodes se chevauchent si `arrivee_existante < nouveau_depart` ET `depart_existant > nouvelle_arrivee`. Ces deux comparaisons couvrent le chevauchement partiel, l'inclusion et les séjours identiques ; elles excluent les périodes adjacentes.
+2. Le jour du départ n'est pas une nuit réservée. Par exemple, un client quitte le bungalow le 14 janvier au matin, le personnel le prépare, puis un autre client arrive l'après-midi. Les deux séjours n'ont aucune nuit en commun.
 3. à compléter
 4. à compléter
 5. à compléter
@@ -63,7 +97,7 @@ Ces cas ont été vérifiés par `tests/test-validation.php` avec 10/10 tests r�
 
 ## Bogue le plus instructif
 
-Aucun bogue rencontré n'est déclaré à ce stade.
+Aucun bogue applicatif confirmé n’est déclaré à ce stade. Un premier essai de commit de R3/R4 a échoué parce que les fichiers n’étaient pas indexés ; la correction a été de les ajouter avec git add. Ce problème Git ne remplace pas le bogue applicatif demandé.
 
 - Symptômes : à compléter seulement après un bogue réellement rencontré.
 - Cause : à compléter seulement après un bogue réellement rencontré.

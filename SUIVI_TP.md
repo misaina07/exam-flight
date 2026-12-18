@@ -1,12 +1,12 @@
 # Suivi du TP — Bungalows de Nosy Be
 
-**Étudiant :** à compléter  
+**Étudiant :** MISAINA NY AVO Manankasina Aspiera  
 **Numéro étudiant :** ETU003968  
 **Mode de travail :** individuel (parties A et B)  
 **Technologies :** PHP 8.1+, Flight PHP, SQLite, Composer, Git  
 **Source de référence :** `sujet/tp-etudiant.md`
 
-> Ce document est un outil de pilotage personnel. Il complète les journaux et NOTES.md exigés par l'enseignant, sans les remplacer. Toutes les cases sont initialement non cochées. Les résultats, dates, hashes et difficultés doivent être renseignés uniquement après réalisation.
+> Ce document est un outil de pilotage personnel. Il complète les journaux et NOTES.md exigés par l'enseignant, sans les remplacer. Seules les tâches réellement réalisées et vérifiées sont cochées. Les résultats, dates, hashes et difficultés doivent être renseignés uniquement après réalisation.
 
 ## 1. Méthode de travail
 
@@ -57,7 +57,7 @@ Adapter le tag à chaque niveau. Ne jamais créer de faux commit ni de faux rés
 
 ## 2. Phase 0 — Préparation
 
-- [ ] P00 — Examiner le projet vierge et le kit fourni.
+- [x] P00 — Examiner le projet vierge et le kit fourni.
 - [x] P01 — Intégrer le kit depuis `sujet/kit-etudiant-bungalows/bungalows-nosy-be/` dans la racine.
   - Reprendre `public/index.php`, `app/views/accueil.php`, `src/`, `data/`, les fichiers SQL, Composer et les modèles Markdown du kit.
   - Préserver `.git/` ; ne pas mélanger le bootstrap vierge avec celui du kit.
@@ -82,23 +82,38 @@ Adapter le tag à chaque niveau. Ne jamais créer de faux commit ni de faux rés
 
 ### Liste de réalisation
 
-- [ ] N1.01 — Compléter à la main le tableau des quatre chevauchements et la question 1 dans NOTES.md.
+- [ ] N1.01 — Compléter à la main le tableau des quatre chevauchements et la question 1 dans NOTES.md (proposition rédigée, relecture personnelle à faire).
 - [x] N1.02 — R1 : valider les dates réelles et leur format AAAA-MM-JJ, la date d'arrivée non passée et le départ strictement postérieur. Vérification unitaire CLI : 10/10 tests réussis.
-- [ ] N1.03 — R3 : contrôler la capacité avec adultes + arrondi supérieur(enfants / 2).
-- [ ] N1.04 — R4 : contrôler au moins un adulte et au maximum 30 nuits ; refuser aussi les nombres négatifs et valeurs non entières.
-- [ ] N1.05 — Refuser un identifiant de bungalow inexistant ; si une date est invalide, afficher uniquement ce refus. Regrouper les refus durée/adulte/capacité applicables.
-- [ ] N1.06 — R2 : compter les réservations CONFIRMEE qui se chevauchent avec une requête SQL paramétrée, sans boucle PHP ; inclure les fermetures et prévoir un ID de réservation à ignorer.
-- [ ] N1.07 — Ajouter POST /devis et transmettre saisie, résultat et messages à la vue. Contrôler la disponibilité seulement après validation.
-- [ ] N1.08 — Tester tous les cas ci-dessous sur une base de démonstration.
+- [x] N1.03 — R3 : contrôler la capacité avec adultes + arrondi supérieur(enfants / 2).
+- [x] N1.04 — R4 : contrôler au moins un adulte et au maximum 30 nuits ; refuser aussi les nombres négatifs et valeurs non entières.
+- [x] N1.05 — Refuser un identifiant de bungalow inexistant ; si une date est invalide, afficher uniquement ce refus. Regrouper les refus durée/adulte/capacité applicables.
+- [x] N1.06 — R2 : compter les réservations CONFIRMEE qui se chevauchent avec une requête SQL paramétrée, sans boucle PHP ; inclure les fermetures et prévoir un ID de réservation à ignorer.
+- [x] N1.07 — Ajouter POST /devis et transmettre saisie, résultat et messages à la vue. Contrôler la disponibilité seulement après validation. Route exécutée et contrôlée (22/22 tests HTTP).
+- [x] N1.08 — Tester tous les cas ci-dessous sur une base de démonstration.
 - [ ] N1.09 — Relecture individuelle documentée ; noter la question 2, les cas limites et les difficultés réellement rencontrées.
 - [ ] N1.10 — Compléter les journaux, pousser les commits, poser et pousser `niveau-1`.
 
 | Commit conseillé | Tâches | Hash réel |
 |---|---|---|
 | Validation des dates de séjour | N1.02 | `a29ef16` |
-| Contrôle de la durée et de la capacité | N1.03–N1.05 | |
-| Vérification des disponibilités | N1.06 | |
-| Intégration et validation du niveau 1 | N1.07–N1.09 | |
+| Contrôle de la durée et de la capacité | N1.03–N1.05 | `64808f9` |
+| Vérification des disponibilités | N1.06 | `4adb19c` |
+| Intégration et validation du niveau 1 | N1.07–N1.08 | `d4d983d` |
+
+**État :** niveau 1 techniquement validé ; relecture individuelle, commit documentaire et tag finaux à effectuer.
+
+**Commit documentaire R1 :** `a8245c3`.
+
+**Tests rapportés par l’étudiant :** 24/24 validation, 16/16 disponibilité. Les 22 vérifications de `tests/test-devis-http.php` ont toutes réussi (62/62 au total).
+
+### Tests HTTP du niveau 1
+
+- [x] Exécuter `php tests/test-validation.php` (non-régression).
+- [x] Exécuter `php tests/test-disponibilite.php` (non-régression).
+- [x] Depuis un autre terminal, serveur démarré : `php tests/test-devis-http.php`. Les 15 cas officiels, six scénarios supplémentaires et le contrôle de l'absence de modification des réservations sont inclus.
+- [ ] Tester le formulaire manuellement et conserver le résultat réellement observé.
+- [x] Compléter les journaux avec le hash réel de l'intégration : `d4d983d`.
+
 
 ## 4. Niveau 2 — Tarification
 
@@ -220,9 +235,9 @@ Repartir d'une base de démonstration propre pour chaque scénario, en préserva
 | Règle | Sujet | Tâche | Fichier / méthode réelle | Test réel | Statut |
 |---|---|---|---|---|---|
 | R1 | Dates | N1.02 | `src/Validation.php` → `Validation::validerDates()` ; `Dates::lire()` | `php tests/test-validation.php` : 10/10 tests réussis | Implémentée et testée au niveau unitaire |
-| R2 | Disponibilité | N1.06 | | | À faire |
-| R3 | Capacité | N1.03 | | | À faire |
-| R4 | Durée et adulte | N1.04 | | | À faire |
+| R2 | Disponibilité | N1.06 | `src/Disponibilite.php` : `estDisponible()` | 16/16 tests de disponibilité (`4adb19c`) | Testée en CLI |
+| R3 | Capacité | N1.03 | `src/Validation.php` : `validerDemande()` | 24/24 tests de validation au total (`64808f9`) | Testée en CLI |
+| R4 | Durée et adulte | N1.04 | `src/Validation.php` : `validerDemande()` | 24/24 tests de validation au total (`64808f9`) | Testée en CLI |
 | R5 | Saisons | N2.01 | | | À faire |
 | R6 | Week-end | N2.02 | | | À faire |
 | R7 | Séjour minimal | N2.03 | | | À faire |
@@ -273,3 +288,11 @@ Exemples proposés, à documenter après vérification effective (au moins cinq)
 - [ ] Aucun secret, aucune donnée personnelle réelle ni base SQLite générée n'est commité.
 - [ ] Les bonus réalisés, le cas échéant, sont vérifiés.
 - [ ] Les tags niveau-1, niveau-2 et niveau-3 sont visibles en ligne.
+
+- [ ] Tous les commits et les dernières modifications documentaires sont poussés avant la clôture.
+- [ ] Le dépôt public s’ouvre en navigation privée.
+- [ ] Je sais expliquer les règles, les classes, les calculs et la transaction.
+
+**URL du dépôt de rendu :** à confirmer selon la branche attendue.
+
+**Commit final :** à compléter.

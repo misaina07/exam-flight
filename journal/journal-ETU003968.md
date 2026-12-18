@@ -10,11 +10,19 @@ Ce journal est tenu personnellement pour l'étudiant ETU003968. L'étudiant assu
 
 ## Journal
 
+Les heures indiquées comme « commit » proviennent de l’historique Git (+03:00), et non de l’heure exacte de début de tâche.
+
 | N° | Date et heure | Niveau | Tâche réalisée | Hash du commit | Jeu d'essai vérifié | Remarque |
 |---|---|---|---|---|---|---|
-| 1 | à compléter | Initialisation | Intégration du kit étudiant et installation des dépendances | `9cf6854` | Affichage de la page d'accueil dans le navigateur | Intégration du kit fourni au projet Flight PHP vierge ; travail réalisé individuellement |
-| 2 | à compléter | Initialisation | Initialisation des journaux individuels et du suivi | `eba2cd7` | Présence des documents du suivi initialisés | Les fichiers documentaires individuels ont été préparés pour le TP |
-| 3 | à compléter | 1 | Validation des dates de séjour (R1) | `a29ef16` | 10 tests unitaires en ligne de commande réussis | La règle R1 est implémentée dans `src/Validation.php` avec `Validation::validerDates()` et `Dates::lire()` ; vérifications : séjour valide, arrivée le jour même, arrivée passée, arrivée au 30 février, départ au 30 février, départ identique, départ avant l'arrivée, format incorrect, date vide et date simulée invalide |
+| 1 | 18/12/2026 11:37:04 (commit) | Initialisation | Intégration du kit étudiant et installation des dépendances | `9cf6854` | Affichage de la page d'accueil dans le navigateur | Intégration du kit fourni au projet Flight PHP vierge ; travail réalisé individuellement |
+| 2 | 18/12/2026 12:04:04 (commit) | Initialisation | Initialisation des journaux individuels et du suivi | `eba2cd7` | Présence des documents du suivi initialisés | Les fichiers documentaires individuels ont été préparés pour le TP |
+| 3 | 18/12/2026 12:39:55 (commit) | 1 | Validation des dates de séjour (R1) | `a29ef16` | 10 tests unitaires en ligne de commande réussis | La règle R1 est implémentée dans `src/Validation.php` avec `Validation::validerDates()` et `Dates::lire()` ; vérifications : séjour valide, arrivée le jour même, arrivée passée, arrivée au 30 février, départ au 30 février, départ identique, départ avant l'arrivée, format incorrect, date vide et date simulée invalide |
+| 4 | 18/12/2026 13:09:38 (commit) | 1 | Documentation de la validation des dates | `a8245c3` | Historique Git et fichiers documentaires | Suivi R1 et journal mis à jour. |
+| 5 | 18/12/2026 13:28:36 (commit) | 1 | Contrôle de la durée et de la capacité (R3/R4) | `64808f9` | 24/24 tests de validation, dont les 10 tests R1 | Participants non entiers ou négatifs, durée et capacité, bungalow inexistant, refus cumulés. Premier commit tenté sans git add ; corrigé. Base SQLite exclue du suivi Git. |
+| 6 | 18/12/2026 13:41:41 (commit) | 1 | Vérification des disponibilités (R2) | `4adb19c` | 16/16 tests de disponibilité | Chevauchements et périodes adjacentes, fermetures, statut ANNULEE, exclusion par ID et isolation des bungalows. |
+| 7 | 18/12/2026 (heure du commit à compléter) | 1 | Intégration et validation du niveau 1 | `d4d983d` | 24/24 validation, 16/16 disponibilité, 22/22 HTTP (62/62) | Les 15 cas officiels passent ; saisies conservées, erreurs cumulées et prioritaires contrôlées, aucune réservation modifiée. |
+
+**Tâche en cours :** relire et valider personnellement les réponses et le code, commiter la documentation du niveau 1, puis créer le tag et renseigner son hash réel.
 
 ## Autorelecture individuelle
 
@@ -23,6 +31,7 @@ Sous réserve de l'accord de l'enseignant, les relectures prévues pour un binô
 | Niveau | Hash relu | Point d'autorelecture | Suite donnée (hash) |
 |---|---|---|---|
 | 1 | `a29ef16` | Vérification de R1 sur les dix cas prévus | |
+| 1 | `d4d983d` | Autorelecture personnelle du code et des réponses à effectuer ; 62/62 tests déjà exécutés | À compléter après relecture |
 | 2 | | | |
 | 3 | | | |
 
