@@ -124,13 +124,15 @@ Adapter le tag à chaque niveau. Ne jamais créer de faux commit ni de faux rés
 - [x] N2.03 — R7 : minimum 5 nuits si une nuit du 24/12 au 01/01 ; sinon 3 si une nuit haute saison ; sinon 1. Après validation, afficher ensemble refus de disponibilité et de séjour minimal s'ils coexistent. 23/23 tests unitaires réussis (`bd6a60f`). Intégration au devis encore à faire (cumul avec R2 à tester alors).
 - [x] N2.04 — R8 : remise 10 % dès 7 nuits, 15 % dès 14 nuits. Taux calculé dans Remises.php ; montant de la remise à calculer dans R10. 12/12 tests PHP réussis (`c4aa1b8`).
 - [x] N2.05 — R9 : compter en SQL les séjours CONFIRMEE terminés (départ <= date simulée), email normalisé ; fidélité 5 % dès 2 séjours, 8 % dès 5, interdite si une nuit est haute saison. 22/22 tests PHP réussis (`24e1904`).
-- [ ] N2.06 — R10 : retenir la plus forte remise (durée en cas d'égalité), jamais les cumuler ; arrondi entier. Code et 19 tests préparés, exécution PHP et commit en attente.
-- [ ] N2.07 — R11 : taxe 2 000 Ar/adulte/nuit sur 7 nuits maximum, hors remise et payée sur place.
-- [ ] N2.08 — R12 : acompte 30 % du net, arrondi au millier supérieur et plafonné au net ; net entier si arrivée dans moins de 7 jours.
-- [ ] N2.09 — Compléter POST /devis : nombre de nuits, sous-total, remise type et %, net, taxe, total, acompte, détail par nuit. Conserver les champs de saisie.
+- [x] N2.06 — R10 : retenir la plus forte remise (durée en cas d'égalité), jamais les cumuler ; arrondi entier. 19/19 tests réussis (`59c41f2`).
+- [x] N2.07 — R11 : taxe 2 000 Ar/adulte/nuit sur 7 nuits maximum, hors remise et payée sur place. 14/14 tests réussis (`6488c39`).
+- [x] N2.08 — R12 : acompte 30 % du net, arrondi au millier supérieur et plafonné au net ; net entier si arrivée dans moins de 7 jours. 22/22 tests réussis (`8de6153`).
+- [ ] N2.09 — Compléter POST /devis : nombre de nuits, sous-total, remise type et %, net, taxe, total, acompte, détail par nuit. Conserver les champs de saisie. Route et Devis.php préparés ; tests locaux en attente.
 - [ ] N2.10 — Vérifier les cas tarifaires et limites ci-dessous ; à ce stade, ne pas présenter une réservation fonctionnelle si le niveau 3 n'est pas disponible.
 - [ ] N2.11 — Répondre aux questions 3 et 4, documenter les cas limites, effectuer une autorelecture.
 - [ ] N2.12 — Compléter les journaux, pousser les commits, poser et pousser `niveau-2`.
+
+**Tests d’intégration préparés :** `php tests/test-devis-niveau2.php` (SQLite mémoire) et `php tests/test-devis-niveau2.php --http` (serveur local), 16 vérifications chacun. Les résultats réels sont attendus. Les tests du niveau 1 doivent également être réexécutés.
 
 ### Devis de référence (en Ar)
 
@@ -167,9 +169,9 @@ Autres vérifications :
 | Contrôle des séjours minimaux | N2.03 | `bd6a60f` |
 | Calcul des remises de longue durée | N2.04 | `c4aa1b8` |
 | Gestion de la fidélité client | N2.05 | `24e1904` |
-| Sélection de la remise la plus avantageuse | N2.06 | |
-| Calcul de la taxe de séjour | N2.07 | |
-| Calcul des acomptes | N2.08 | |
+| Sélection de la remise la plus avantageuse | N2.06 | `59c41f2` |
+| Calcul de la taxe de séjour | N2.07 | `6488c39` |
+| Calcul des acomptes | N2.08 | `8de6153` |
 | Intégration et validation du niveau 2 | N2.09–N2.11 | |
 
 ## 5. Niveau 3 — Réservation sûre et annulation
@@ -244,9 +246,9 @@ Repartir d'une base de démonstration propre pour chaque scénario, en préserva
 | R7 | Séjour minimal | N2.03 | `src/SejourMinimal.php` : `minimum()`, `valider()` | 23/23 tests PHP réussis | Testée en CLI |
 | R8 | Longue durée | N2.04 | `src/Remises.php` : `tauxLongueDuree()` | 12/12 tests PHP réussis | Testée en CLI |
 | R9 | Fidélité | N2.05 | `src/Fidelite.php` : `nombreSejoursTermines()`, `taux()` | 22/22 tests PHP réussis | Testée en CLI |
-| R10 | Remises non cumulables | N2.06 | `src/Remises.php` : `choisir()` | 19 tests préparés, non exécutés | Proposée, à tester |
-| R11 | Taxe | N2.07 | | | À faire |
-| R12 | Acompte | N2.08 | | | À faire |
+| R10 | Remises non cumulables | N2.06 | `src/Remises.php` : `choisir()` | 19/19 tests PHP réussis | Testée en CLI |
+| R11 | Taxe | N2.07 | `src/TaxeSejour.php` : `calculer()` | 14/14 tests PHP réussis | Testée en CLI |
+| R12 | Acompte | N2.08 | `src/Acompte.php` : `calculer()` | 22/22 tests PHP réussis | Testée en CLI |
 | R13 | Pénalité | N3.02 | | | À faire |
 | R14 | Haute saison à l'annulation | N3.03 | | | À faire |
 | R15 | Transaction | N3.05–N3.08 | | | À faire |

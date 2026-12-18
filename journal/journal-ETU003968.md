@@ -31,8 +31,12 @@ Les heures indiquées comme « commit » proviennent de l’historique Git (+03:
 | 15 | 18/12/2026 (heure du commit à compléter) | 2 | Calcul des remises de longue durée (R8) | `c4aa1b8` | 12/12 tests CLI réussis | Taux 0/10/15 %, seuils à 7 et 14 nuits, entrées invalides refusées. |
 | 16 | 18/12/2026 (heure du commit à compléter) | 2 | Documentation des remises de longue durée | `12a60c7` | Commit poussé sur niveau2 | Documentation R8 actualisée. |
 | 17 | 18/12/2026 (heure du commit à compléter) | 2 | Gestion de la fidélité client (R9) | `24e1904` | 22/22 tests CLI réussis | Historique CONFIRMEE et départ <= jour simulé, normalisation email, taux 0/5/8 % et exclusion en haute saison. |
+| 18 | 18/12/2026 (heure du commit à compléter) | 2 | Documentation de la fidélité client | `442e88c` | Commit poussé sur niveau2 | Documentation R9 actualisée. |
+| 19 | 18/12/2026 (heure du commit à compléter) | 2 | Sélection de la remise la plus avantageuse (R10) | `59c41f2` | 19/19 tests CLI réussis | Maximum des taux, égalité en faveur de la durée, remise arrondie et net calculé. |
+| 20 | 18/12/2026 (heure du commit à compléter) | 2 | Calcul de la taxe de séjour (R11) | `6488c39` | 14/14 tests CLI réussis | 2 000 Ar par adulte et par nuit, maximum 7 nuits. |
+| 21 | 18/12/2026 (heure du commit à compléter) | 2 | Calcul des acomptes (R12) | `8de6153` | 22/22 tests CLI réussis | 30 % du net arrondis au millier supérieur, plafond du net, seuil des 7 jours. Commit et trois règles poussés ensemble. |
 
-**Tâche actuelle :** R10 — choix de remise et calcul du net ; 19 tests préparés, exécution PHP et commit en attente.
+**Tâche actuelle :** intégrer les règles R1–R12 à la route POST /devis, tester le devis détaillé en mémoire et par HTTP, puis noter le hash réel.
 
 ## Autorelecture individuelle
 

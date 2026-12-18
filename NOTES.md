@@ -27,10 +27,13 @@ Les classes créées et leurs responsabilités sont documentées après leur mis
 | `src/Saison.php` | R5 : `coefficient()` retourne 100, 120 ou 150 pour la nuit donnée ; `estHaute()` facilite les règles ultérieures. Tests R5 : 28/28 réussis (`89f391b`). |
 | `src/Tarification.php` | R6 : `prixNuit()` applique les coefficients de saison et du vendredi/samedi, puis un arrondi entier unique. 20/20 tests PHP réussis (`1e3705f`). |
 | `src/SejourMinimal.php` | R7 : minimum de 1, 3 ou 5 nuits selon les nuits occupées, avec priorité aux fêtes du 24 décembre au 1er janvier. 23/23 tests PHP réussis (`bd6a60f`). |
-| `src/Remises.php` | R8 : `tauxLongueDuree()` choisit le taux entier 0, 10 ou 15 sans cumul des paliers. 12/12 tests PHP réussis (`c4aa1b8`). R10 : `choisir()` sélectionne le taux le plus élevé, priorité longue durée en cas d’égalité, calcule la remise et le net en entiers ; tests préparés, exécution en attente. |
+| `src/Remises.php` | R8 : `tauxLongueDuree()` choisit le taux entier 0, 10 ou 15 sans cumul des paliers. 12/12 tests PHP réussis (`c4aa1b8`). R10 : `choisir()` sélectionne le taux le plus élevé, priorité longue durée en cas d’égalité, calcule la remise et le net en entiers ; 19/19 tests PHP réussis (`59c41f2`). |
 | `src/Fidelite.php` | R9 : compte les séjours CONFIRMEE dont le départ est au plus tard le jour simulé, via une requête paramétrée et un courriel normalisé ; aucun taux fidélité en haute saison. 22/22 tests PHP réussis (`24e1904`). |
+| `src/TaxeSejour.php` | R11 : taxe calculée pour les adultes sur au maximum 7 nuits, non remisée ; 14/14 tests réussis (`6488c39`). |
+| `src/Acompte.php` | R12 : 30 % du net arrondis au millier supérieur, plafonnés au net, net entier dans moins de 7 jours ; 22/22 tests réussis (`8de6153`). |
+| `src/Devis.php` | Coordonne les règles R1 à R12 sur une connexion fournie ; produit les erreurs, les lignes, le détail et les montants bruts réutilisables ; intégration préparée et tests en attente. |
 
-La route `POST /devis` est implémentée dans `public/index.php` : conserver les saisies brutes, appeler les validations, puis la disponibilité uniquement si les validations réussissent. Elle ne modifie aucune réservation et ne propose pas le bouton de réservation. Son exécution HTTP a été vérifiée par l’étudiant : 22/22 contrôles réussis (commit `d4d983d`), dont les 15 jeux d’essai officiels, la conservation des saisies et l’absence de modification des réservations.
+La route `POST /devis` est implémentée dans `public/index.php` : conserver les saisies brutes, appeler les validations, puis la disponibilité uniquement si les validations réussissent. Elle ne modifie aucune réservation et ne propose pas le bouton de réservation. Son exécution HTTP au niveau 1 a été vérifiée par l’étudiant : 22/22 contrôles réussis (commit `d4d983d`). Au niveau 2, la route délègue désormais le devis complet à Devis::calculer ; ses nouveaux tests CLI et HTTP sont préparés, en attente d’exécution.
 
 ## Cas limites repérés (au moins 5)
 
@@ -88,6 +91,14 @@ Résultats transmis par l’étudiant : `php tests/test-validation.php` (24/24, 
 | 48 | R9 | Adresse email en casse différente et entourée d’espaces | Même client | test-fidelite.php |
 | 49 | R9 | Séjour comportant une nuit haute saison | Remise fidélité inapplicable, même pour client fidèle | test-fidelite.php |
 | 50 | R9 | Jour du départ en haute saison mais aucune nuit haute | Remise fidélité autorisée | test-fidelite.php |
+| 51 | R10 | Remises concurrentes, 10 % durée et 8 % fidélité | Seule la remise 10 % est sélectionnée | test-choix-remise.php |
+| 52 | R10 | Égalité positive | Longue durée prioritaire | test-choix-remise.php |
+| 53 | R10 | Montant de remise demi-ariary | Arrondi vers le haut | test-choix-remise.php |
+| 54 | R11 | 7, 8 et 14 nuits avec 2 adultes | Taxe plafonnée à 28 000 Ar | test-taxe-sejour.php |
+| 55 | R11 | Trois adultes et un enfant, 5 nuits | 30 000 Ar, seuls les adultes paient | test-taxe-sejour.php, cas D |
+| 56 | R12 | Arrivée exactement à 7 jours puis à 6 jours | 30 % arrondis au millier, puis net entier | test-acompte.php |
+| 57 | R12 | 30 % = 1 000,2 Ar | Acompte 2 000 Ar, sans arrondi intermédiaire | test-acompte.php |
+| 58 | R12 | Net inférieur à 1 000 Ar | Acompte plafonné au net | test-acompte.php |
 
 ## Tableau des chevauchements (niveau 1)
 
@@ -112,8 +123,8 @@ Tableau proposé à relire par l’étudiant :
 
 1. Deux périodes se chevauchent si `arrivee_existante < nouveau_depart` ET `depart_existant > nouvelle_arrivee`. Ces deux comparaisons couvrent le chevauchement partiel, l'inclusion et les séjours identiques ; elles excluent les périodes adjacentes.
 2. Le jour du départ n'est pas une nuit réservée. Par exemple, un client quitte le bungalow le 14 janvier au matin, le personnel le prépare, puis un autre client arrive l'après-midi. Les deux séjours n'ont aucune nuit en commun.
-3. à compléter
-4. à compléter
+3. Dans C, le client est éligible à la fidélité de 8 %, mais la remise durée de 10 % est plus avantageuse. R10 interdit de cumuler : on choisit la plus forte. Dans E, au moins une nuit est en haute saison : R9 interdit la fidélité dès le départ, même si le client possède assez de séjours terminés. Il n'y a donc pas de taux fidélité à comparer.
+4. Dans F, la taxe est limitée aux sept premières nuits et concerne deux adultes : 2 000 × 2 × 7 = 28 000 Ar. Les sept autres nuits ne sont pas taxées. Les enfants ne sont pas imposés et la remise ne diminue pas la taxe.
 5. à compléter
 6. à compléter
 7. à compléter
